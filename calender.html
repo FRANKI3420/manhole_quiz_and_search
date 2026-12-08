@@ -833,7 +833,7 @@
             document.getElementById('modal').style.display = 'none';
         }
 
-        // ★修正4: スワイプ操作（右スワイプで翌月／左スワイプで前月）
+        // ★修正4: スワイプ操作（左スワイプで翌月／右スワイプで前月）
         document.addEventListener('DOMContentLoaded', () => {
             const calendarArea = document.querySelector('.calendar-container');
 
@@ -854,11 +854,11 @@
 
                     if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 70) {
                         if (diffX > 0) {
-                            // 右にスワイプ：次の月へ（12月なら翌年1月へ繰り越し）
-                            changeMonth(1);
-                        } else {
-                            // 左にスワイプ：前の月へ（1月なら前年12月へ戻る）
+                            // 右にスワイプ：前の月へ（1月なら前年12月へ戻る）
                             changeMonth(-1);
+                        } else {
+                            // 左にスワイプ：次の月へ（12月なら翌年1月へ繰り越し）
+                            changeMonth(1);
                         }
                     }
                 }, { passive: true });
