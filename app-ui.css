@@ -1,0 +1,209 @@
+/* 共通UIレイヤー: 下部タブバー / 画面遷移 / タップ反応 / 出現アニメーション */
+
+/* --- 画面遷移（対応ブラウザではフェード＋スライド、非対応では通常遷移） --- */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: mh-vt-out 0.22s ease both;
+}
+
+::view-transition-new(root) {
+    animation: mh-vt-in 0.22s ease both;
+}
+
+@keyframes mh-vt-out {
+    to {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+}
+
+@keyframes mh-vt-in {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+}
+
+/* --- タブバー分の余白 --- */
+body {
+    padding-bottom: 92px !important;
+}
+
+/* --- 下部タブバー --- */
+.mh-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: flex;
+    background: rgba(26, 26, 26, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid #333;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mh-tabbar a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0 7px;
+    color: #999;
+    text-decoration: none;
+    font-size: 10px;
+    transition: transform 0.08s ease, color 0.15s ease;
+}
+
+.mh-tabbar .mh-tab-icon {
+    font-size: 20px;
+    line-height: 1.1;
+    filter: grayscale(70%);
+    opacity: 0.7;
+}
+
+.mh-tabbar a.active {
+    color: #4dabff;
+}
+
+.mh-tabbar a.active .mh-tab-icon {
+    filter: none;
+    opacity: 1;
+}
+
+.mh-tabbar a:active {
+    transform: scale(0.92);
+}
+
+/* --- タップ反応 --- */
+a,
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    transition: transform 0.08s ease;
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+.menu-card:active {
+    transform: scale(0.98);
+}
+
+/* --- 制覇率バーの伸び --- */
+.bar-fill {
+    transform-origin: left;
+    animation: mh-grow 0.9s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+@keyframes mh-grow {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* --- カードの出現（先頭24件まで、少しずつずらす） --- */
+@keyframes mh-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.menu-grid>*:nth-child(-n+24),
+#collectionList>*:nth-child(-n+24),
+#tripList>*:nth-child(-n+24),
+#recommendResults>*:nth-child(-n+24),
+.stats-summary>*:nth-child(-n+24) {
+    animation: mh-fade-up 0.35s ease both;
+}
+
+.menu-grid>*:nth-child(2),
+#collectionList>*:nth-child(2),
+#tripList>*:nth-child(2),
+#recommendResults>*:nth-child(2),
+.stats-summary>*:nth-child(2) {
+    animation-delay: 0.03s;
+}
+
+.menu-grid>*:nth-child(3),
+#collectionList>*:nth-child(3),
+#tripList>*:nth-child(3),
+#recommendResults>*:nth-child(3),
+.stats-summary>*:nth-child(3) {
+    animation-delay: 0.06s;
+}
+
+.menu-grid>*:nth-child(4),
+#collectionList>*:nth-child(4),
+#tripList>*:nth-child(4),
+#recommendResults>*:nth-child(4),
+.stats-summary>*:nth-child(4) {
+    animation-delay: 0.09s;
+}
+
+.menu-grid>*:nth-child(5),
+#collectionList>*:nth-child(5),
+#tripList>*:nth-child(5),
+#recommendResults>*:nth-child(5),
+.stats-summary>*:nth-child(5) {
+    animation-delay: 0.12s;
+}
+
+.menu-grid>*:nth-child(6),
+#collectionList>*:nth-child(6),
+#tripList>*:nth-child(6),
+#recommendResults>*:nth-child(6),
+.stats-summary>*:nth-child(6) {
+    animation-delay: 0.15s;
+}
+
+.menu-grid>*:nth-child(7),
+#collectionList>*:nth-child(7),
+#tripList>*:nth-child(7),
+#recommendResults>*:nth-child(7),
+.stats-summary>*:nth-child(7) {
+    animation-delay: 0.18s;
+}
+
+.menu-grid>*:nth-child(8),
+#collectionList>*:nth-child(8),
+#tripList>*:nth-child(8),
+#recommendResults>*:nth-child(8),
+.stats-summary>*:nth-child(8) {
+    animation-delay: 0.21s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bar-fill,
+    .menu-grid>*,
+    #collectionList>*,
+    #tripList>*,
+    #recommendResults>*,
+    .stats-summary>* {
+        animation: none;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+    }
+}
