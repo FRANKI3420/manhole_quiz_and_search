@@ -48026,5 +48026,39 @@
       "果物",
       "乗物"
     ]
+  },
+  {
+    "id": "13-100-S101",
+    "pref": "東京都",
+    "city": "東京23区 (S101)",
+    "url": "http://www.gk-p.jp/wp-content/uploads/mhc/13-101-S-01.jpg",
+    "edition": "第30弾",
+    "card_id": "13-100-S101",
+    "old_id": "東京23区 (S101)",
+    "palette": [
+      {
+        "hex": "#788b95",
+        "ratio": 43.3
+      },
+      {
+        "hex": "#2a2c2b",
+        "ratio": 21.1
+      },
+      {
+        "hex": "#ededed",
+        "ratio": 15.6
+      },
+      {
+        "hex": "#106890",
+        "ratio": 10.0
+      },
+      {
+        "hex": "#c0c0ae",
+        "ratio": 9.9
+      }
+    ],
+    "tags": [
+      "キャラクター"
+    ]
   }
 ]
