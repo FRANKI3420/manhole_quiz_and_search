@@ -243,7 +243,7 @@
             /* 初期状態（未取得）はダークグレー */
             stroke: #1e1e1e;
             /* 都道府県の境界線 */
-            stroke-width: 1;
+            stroke-width: 0.7;
             transition: fill 0.3s ease, opacity 0.2s;
             cursor: pointer;
         }
@@ -365,7 +365,7 @@
         <div style="text-align: center; margin-bottom: 10px; font-weight: bold; color: #aaa; font-size: 14px;">
             🗺️ 獲得エリアマップ
         </div>
-        <svg viewBox="-50 0 550 400" width="100%" height="100%">
+        <svg id="japanMap" viewBox="0 0 802 727" width="100%" style="display: block; height: auto;">
             <defs>
                 <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#fff3a1" /> /* 明るい金 */
@@ -373,61 +373,7 @@
                     <stop offset="100%" stop-color="#b8860b" /> /* 深みのある金 */
                 </linearGradient>
             </defs>
-
-            <path id="map-北海道" class="map-pref" d="M 380 20 h 50 v 40 h -50 z" onclick="selectPrefFromStats('北海道')" />
-            <path id="map-青森県" class="map-pref" d="M 380 70 h 50 v 30 h -50 z" onclick="selectPrefFromStats('青森県')" />
-            <path id="map-秋田県" class="map-pref" d="M 380 105 h 22 v 30 h -22 z" onclick="selectPrefFromStats('秋田県')" />
-            <path id="map-岩手県" class="map-pref" d="M 405 105 h 25 v 30 h -25 z" onclick="selectPrefFromStats('岩手県')" />
-            <path id="map-山形県" class="map-pref" d="M 380 140 h 22 v 30 h -22 z" onclick="selectPrefFromStats('山形県')" />
-            <path id="map-福島県" class="map-pref" d="M 405 140 h 25 v 30 h -25 z" onclick="selectPrefFromStats('福島県')" />
-
-            <path id="map-群馬県" class="map-pref" d="M 350 175 h 25 v 25 h -25 z" onclick="selectPrefFromStats('群馬県')" />
-            <path id="map-栃木県" class="map-pref" d="M 380 175 h 25 v 25 h -25 z" onclick="selectPrefFromStats('栃木県')" />
-            <path id="map-茨城県" class="map-pref" d="M 410 175 h 25 v 55 h -25 z" onclick="selectPrefFromStats('茨城県')" />
-            <path id="map-埼玉県" class="map-pref" d="M 350 205 h 25 v 25 h -25 z" onclick="selectPrefFromStats('埼玉県')" />
-            <path id="map-千葉県" class="map-pref" d="M 380 205 h 25 v 55 h -25 z" onclick="selectPrefFromStats('千葉県')" />
-            <path id="map-東京都" class="map-pref" d="M 350 235 h 25 v 25 h -25 z" onclick="selectPrefFromStats('東京都')" />
-            <path id="map-神奈川県" class="map-pref" d="M 350 265 h 55 v 25 h -55 z"
-                onclick="selectPrefFromStats('神奈川県')" />
-
-            <path id="map-新潟県" class="map-pref" d="M 320 140 h 55 v 30 h -55 z" onclick="selectPrefFromStats('新潟県')" />
-            <path id="map-富山県" class="map-pref" d="M 290 175 h 25 v 25 h -25 z" onclick="selectPrefFromStats('富山県')" />
-            <path id="map-石川県" class="map-pref" d="M 260 175 h 25 v 25 h -25 z" onclick="selectPrefFromStats('石川県')" />
-            <path id="map-福井県" class="map-pref" d="M 230 205 h 25 v 25 h -25 z" onclick="selectPrefFromStats('福井県')" />
-            <path id="map-長野県" class="map-pref" d="M 320 175 h 25 v 55 h -25 z" onclick="selectPrefFromStats('長野県')" />
-            <path id="map-山梨県" class="map-pref" d="M 320 235 h 25 v 25 h -25 z" onclick="selectPrefFromStats('山梨県')" />
-            <path id="map-岐阜県" class="map-pref" d="M 260 205 h 55 v 25 h -55 z" onclick="selectPrefFromStats('岐阜県')" />
-            <path id="map-静岡県" class="map-pref" d="M 290 265 h 55 v 25 h -55 z" onclick="selectPrefFromStats('静岡県')" />
-            <path id="map-愛知県" class="map-pref" d="M 260 235 h 55 v 25 h -55 z" onclick="selectPrefFromStats('愛知県')" />
-
-            <path id="map-滋賀県" class="map-pref" d="M 200 205 h 25 v 25 h -25 z" onclick="selectPrefFromStats('滋賀県')" />
-            <path id="map-三重県" class="map-pref" d="M 200 235 h 25 v 55 h -25 z" onclick="selectPrefFromStats('三重県')" />
-            <path id="map-京都府" class="map-pref" d="M 170 205 h 25 v 25 h -25 z" onclick="selectPrefFromStats('京都府')" />
-            <path id="map-兵庫県" class="map-pref" d="M 140 205 h 25 v 55 h -25 z" onclick="selectPrefFromStats('兵庫県')" />
-            <path id="map-大阪府" class="map-pref" d="M 170 235 h 25 v 25 h -25 z" onclick="selectPrefFromStats('大阪府')" />
-            <path id="map-奈良県" class="map-pref" d="M 170 265 h 25 v 25 h -25 z" onclick="selectPrefFromStats('奈良県')" />
-            <path id="map-和歌山県" class="map-pref" d="M 170 295 h 55 v 25 h -55 z"
-                onclick="selectPrefFromStats('和歌山県')" />
-
-            <path id="map-鳥取県" class="map-pref" d="M 110 205 h 25 v 25 h -25 z" onclick="selectPrefFromStats('鳥取県')" />
-            <path id="map-島根県" class="map-pref" d="M 80 205 h 30 v 25 h -30 z" onclick="selectPrefFromStats('島根県')" />
-            <path id="map-岡山県" class="map-pref" d="M 110 235 h 25 v 25 h -25 z" onclick="selectPrefFromStats('岡山県')" />
-            <path id="map-広島県" class="map-pref" d="M 80 235 h 30 v 25 h -30 z" onclick="selectPrefFromStats('広島県')" />
-            <path id="map-山口県" class="map-pref" d="M 50 220 h 25 v 40 h -25 z" onclick="selectPrefFromStats('山口県')" />
-            <path id="map-香川県" class="map-pref" d="M 110 275 h 25 v 20 h -25 z" onclick="selectPrefFromStats('香川県')" />
-            <path id="map-愛媛県" class="map-pref" d="M 80 275 h 30 v 20 h -30 z" onclick="selectPrefFromStats('愛媛県')" />
-            <path id="map-徳島県" class="map-pref" d="M 110 300 h 25 v 25 h -25 z" onclick="selectPrefFromStats('徳島県')" />
-            <path id="map-高知県" class="map-pref" d="M 80 300 h 30 v 25 h -30 z" onclick="selectPrefFromStats('高知県')" />
-
-            <path id="map-福岡県" class="map-pref" d="M 20 275 h 25 v 25 h -25 z" onclick="selectPrefFromStats('福岡県')" />
-            <path id="map-佐賀県" class="map-pref" d="M -5 275 h 20 v 25 h -20 z" onclick="selectPrefFromStats('佐賀県')" />
-            <path id="map-長崎県" class="map-pref" d="M -30 275 h 20 v 40 h -20 z" onclick="selectPrefFromStats('長崎県')" />
-            <path id="map-大分県" class="map-pref" d="M 20 305 h 25 v 25 h -25 z" onclick="selectPrefFromStats('大分県')" />
-            <path id="map-熊本県" class="map-pref" d="M -5 305 h 20 v 35 h -20 z" onclick="selectPrefFromStats('熊本県')" />
-            <path id="map-宮崎県" class="map-pref" d="M 20 335 h 25 v 35 h -25 z" onclick="selectPrefFromStats('宮崎県')" />
-            <path id="map-鹿児島県" class="map-pref" d="M -15 345 h 30 v 35 h -30 z"
-                onclick="selectPrefFromStats('鹿児島県')" />
-            <path id="map-沖縄県" class="map-pref" d="M -30 390 h 40 v 10 h -40 z" onclick="selectPrefFromStats('沖縄県')" />
+            <g id="mapPaths"></g>
         </svg>
     </div>
 
@@ -498,12 +444,15 @@
 
         // --- 初回ロード処理 ---
         window.addEventListener('DOMContentLoaded', () => {
-            fetch('master_data.json')
-                .then(res => res.json())
-                .then(data => {
+            Promise.all([
+                fetch('master_data.json').then(res => res.json()),
+                fetch('japan_map.json').then(res => res.json()).catch(() => null)
+            ])
+                .then(([data, mapData]) => {
                     masterData = data;
 
                     // 1. まずUIと地図のベースを作る
+                    if (mapData) buildJapanMap(mapData);
                     renderForecast();
                     updatePrefStats();
                     updateEditionStats();
@@ -513,6 +462,42 @@
                 })
                 .catch(err => console.error("データ読み込み失敗:", err));
         });
+
+        // 日本地図（本物の都道府県形状）を japan_map.json から構築する
+        function buildJapanMap(mapData) {
+            const svg = document.getElementById('japanMap');
+            const g = document.getElementById('mapPaths');
+            if (!svg || !g || !mapData || !mapData.paths) return;
+            svg.setAttribute('viewBox', mapData.viewBox);
+            const NS = 'http://www.w3.org/2000/svg';
+            const f = mapData.okinawaFrame;
+            if (f) {
+                const rect = document.createElementNS(NS, 'rect');
+                rect.setAttribute('x', f.x);
+                rect.setAttribute('y', f.y);
+                rect.setAttribute('width', f.w);
+                rect.setAttribute('height', f.h);
+                rect.setAttribute('fill', 'none');
+                rect.setAttribute('stroke', '#555');
+                rect.setAttribute('stroke-width', '1');
+                g.appendChild(rect);
+                const label = document.createElementNS(NS, 'text');
+                label.setAttribute('x', f.x + f.w / 2);
+                label.setAttribute('y', f.y + f.h - 8);
+                label.setAttribute('text-anchor', 'middle');
+                label.textContent = '沖縄県';
+                g.appendChild(label);
+            }
+            Object.entries(mapData.paths).forEach(([pref, d]) => {
+                const p = document.createElementNS(NS, 'path');
+                p.setAttribute('id', `map-${pref}`);
+                p.setAttribute('class', 'map-pref');
+                p.setAttribute('d', d);
+                p.setAttribute('fill-rule', 'evenodd');
+                p.addEventListener('click', () => selectPrefFromStats(pref));
+                g.appendChild(p);
+            });
+        }
 
         function initChart() {
             // masterDataがまだ読み込まれていなければ処理をスキップ
