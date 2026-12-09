@@ -849,7 +849,7 @@ function updateEditionStats() {
             gTotal += s.total;
             gCollected += s.collected;
 
-            const percent = Math.floor((s.collected / s.total) * 100);
+            const percent = ratePercent(s.collected, s.total);
             const hue = Math.floor(percent * 1.2);
             const color = s.collected === s.total ? '#ffc107' : `hsl(${hue}, 70%, 50%)`;
 
@@ -930,7 +930,7 @@ function updatePrefStats() {
             rTotal += s.total;
             rCollected += s.collected;
 
-            const percent = Math.floor((s.collected / s.total) * 100);
+            const percent = ratePercent(s.collected, s.total);
             const hue = Math.floor(percent * 1.2);
             const color = s.collected === s.total ? '#ffc107' : `hsl(${hue}, 70%, 50%)`;
 

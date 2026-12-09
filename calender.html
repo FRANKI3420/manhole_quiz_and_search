@@ -13,7 +13,6 @@
             --text: #eee;
         }
 
-
         header {
             background: #1f1f1f;
             padding: 20px 15px;
@@ -343,8 +342,8 @@
     </style>
 
     <style>
-        .mh-common-header { background: #1a1a1a; border-bottom: 1px solid #333; padding: 10px 16px; }
-        .mh-common-header a { color: #4dabff; text-decoration: none; font-size: 15px; font-weight: bold; }
+
+        
     </style>
     <link rel="stylesheet" href="app-ui.css">
 </head>
@@ -448,7 +447,7 @@
     <script src="common.js"></script>
     <script>
         let masterData = [];
-        let userStats = JSON.parse(localStorage.getItem('manhole_collection')) || {};
+        let userStats = loadUserStats();
         let currentYear, currentMonth;
         let currentDisplayDate = new Date();
 

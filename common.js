@@ -53,3 +53,17 @@ function computeEditionCounts() {
     });
     return { edStats, maxEdNum };
 }
+
+// localStorage から収集記録を読み込む（全ページ共通の読み込み口）
+function loadUserStats() {
+    try {
+        return JSON.parse(localStorage.getItem('manhole_collection')) || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+// 取得率（%）を切り捨てで返す。total が 0 のときは 0
+function ratePercent(collected, total) {
+    return total > 0 ? Math.floor((collected / total) * 100) : 0;
+}
