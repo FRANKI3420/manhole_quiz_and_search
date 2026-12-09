@@ -248,6 +248,26 @@
             cursor: pointer;
         }
 
+        /* 地図の凡例 */
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px 10px;
+            justify-content: center;
+            margin-top: 10px;
+            font-size: 10px;
+            color: #aaa;
+        }
+
+        .map-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 3px;
+            vertical-align: -1px;
+        }
+
         /* マウスを乗せたときに少し明るくする */
         .map-pref:hover {
             opacity: 0.8;
@@ -375,6 +395,17 @@
             </defs>
             <g id="mapPaths"></g>
         </svg>
+        <div class="map-legend">
+            <span><i style="background: #333333;"></i>0%</span>
+            <span><i style="background: hsl(0, 70%, 50%);"></i>1–29%</span>
+            <span><i style="background: hsl(28, 88%, 50%);"></i>30–49%</span>
+            <span><i style="background: hsl(45, 92%, 48%);"></i>50–59%</span>
+            <span><i style="background: hsl(75, 62%, 42%);"></i>60–69%</span>
+            <span><i style="background: hsl(125, 52%, 42%);"></i>70–79%</span>
+            <span><i style="background: hsl(168, 62%, 38%);"></i>80–89%</span>
+            <span><i style="background: hsl(212, 72%, 52%);"></i>90–99%</span>
+            <span><i style="background: linear-gradient(135deg, #ffe066, #b7791f);"></i>100%</span>
+        </div>
     </div>
 
     <div id="prefStatsContainer">
@@ -805,6 +836,17 @@
         // =========================================================
         // 【共通化】取得率に応じた進捗バーのスタイル判定
         // =========================================================
+        // 取得率の帯色（地図と進捗バーで共通）。率が高い帯ほど色相がはっきり分かれる8段階
+        function getRateBandColor(percent) {
+            if (percent < 30) return 'hsl(0, 70%, 50%)';
+            if (percent < 50) return 'hsl(28, 88%, 50%)';
+            if (percent < 60) return 'hsl(45, 92%, 48%)';
+            if (percent < 70) return 'hsl(75, 62%, 42%)';
+            if (percent < 80) return 'hsl(125, 52%, 42%)';
+            if (percent < 90) return 'hsl(168, 62%, 38%)';
+            return 'hsl(212, 72%, 52%)';
+        }
+
         function getGaugeStyle(collected, total, percent) {
             let itemStyle = '';
             let completeClass = '';
@@ -814,22 +856,7 @@
             } else if (collected === total || percent === 100) {
                 completeClass = 'gold-complete';
             } else {
-                let hslColor = '';
-                if (percent >= 50) {
-                    const ratio = (percent - 50) / 50;
-                    const saturation = Math.floor(55 + (ratio * 25));
-                    const lightness = Math.floor(50 - (ratio * 10));
-                    hslColor = `hsl(130, ${saturation}%, ${lightness}%)`;
-                } else if (percent >= 20) {
-                    const ratio = (percent - 20) / 30;
-                    const saturation = Math.floor(70 + (ratio * 30));
-                    hslColor = `hsl(48, ${saturation}%, 50%)`;
-                } else {
-                    const ratio = percent / 20;
-                    const saturation = Math.floor(55 + (ratio * 30));
-                    hslColor = `hsl(0, ${saturation}%, 53%)`;
-                }
-                itemStyle = `background-color: ${hslColor} !important;`;
+                itemStyle = `background-color: ${getRateBandColor(percent)} !important;`;
             }
             return { itemStyle, completeClass };
         }
@@ -965,20 +992,7 @@
                     } else if (s.collected === s.total) {
                         mapEl.style.fill = "url(#goldGradient)";
                     } else {
-                        if (percent >= 50) {
-                            const ratio = (percent - 50) / 50;
-                            const saturation = Math.floor(55 + (ratio * 25));
-                            const lightness = Math.floor(50 - (ratio * 10));
-                            mapEl.style.fill = `hsl(130, ${saturation}%, ${lightness}%)`;
-                        } else if (percent >= 20) {
-                            const ratio = (percent - 20) / 30;
-                            const saturation = Math.floor(70 + (ratio * 30));
-                            mapEl.style.fill = `hsl(48, ${saturation}%, 50%)`;
-                        } else {
-                            const ratio = percent / 20;
-                            const saturation = Math.floor(55 + (ratio * 30));
-                            mapEl.style.fill = `hsl(0, ${saturation}%, 53%)`;
-                        }
+                        mapEl.style.fill = getRateBandColor(percent);
                     }
 
                     if (s.collected === s.total && s.total > 0) {
