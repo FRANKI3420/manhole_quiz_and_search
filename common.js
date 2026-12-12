@@ -67,3 +67,11 @@ function loadUserStats() {
 function ratePercent(collected, total) {
     return total > 0 ? Math.floor((collected / total) * 100) : 0;
 }
+
+// 取得率の色（全ページ共通）。青の単色で、取得率が高いほど鮮やかで明るくなる濃淡グラデーション
+function rateColor(percent) {
+    const t = Math.min(100, Math.max(0, percent)) / 100;
+    const s = 30 + 65 * t;   // 彩度 30% → 95%
+    const l = 16 + 44 * t;   // 明度 16% → 60%
+    return `hsl(210, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
+}

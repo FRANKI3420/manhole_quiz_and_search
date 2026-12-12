@@ -850,8 +850,7 @@ function updateEditionStats() {
             gCollected += s.collected;
 
             const percent = ratePercent(s.collected, s.total);
-            const hue = Math.floor(percent * 1.2);
-            const color = s.collected === s.total ? '#ffc107' : `hsl(${hue}, 70%, 50%)`;
+            const color = s.collected === s.total ? '#ffc107' : rateColor(percent);
 
             edHtml += `
     <div class="pref-item" onclick="selectEditionFromStats('${edStr}')" style="cursor: pointer;">
@@ -863,7 +862,7 @@ function updateEditionStats() {
         });
 
         const gPercent = Math.floor((gCollected / gTotal) * 100);
-        const gColor = gCollected === gTotal ? '#ffc107' : `hsl(${Math.floor(gPercent * 1.2)}, 70%, 50%)`;
+        const gColor = gCollected === gTotal ? '#ffc107' : rateColor(gPercent);
 
         html += `
     <div class="region-container" id="ed-group-${groupName}">
@@ -931,8 +930,7 @@ function updatePrefStats() {
             rCollected += s.collected;
 
             const percent = ratePercent(s.collected, s.total);
-            const hue = Math.floor(percent * 1.2);
-            const color = s.collected === s.total ? '#ffc107' : `hsl(${hue}, 70%, 50%)`;
+            const color = s.collected === s.total ? '#ffc107' : rateColor(percent);
 
             prefHtml += `
     <div class="pref-item" onclick="selectPrefFromStats('${pref}')" style="cursor: pointer;">
@@ -944,7 +942,7 @@ function updatePrefStats() {
         });
 
         const rPercent = Math.floor((rCollected / rTotal) * 100);
-        const rColor = rCollected === rTotal ? '#ffc107' : `hsl(${Math.floor(rPercent * 1.2)}, 70%, 50%)`;
+        const rColor = rCollected === rTotal ? '#ffc107' : rateColor(rPercent);
 
         html += `
     <div class="region-container" id="reg-${regionName}">
