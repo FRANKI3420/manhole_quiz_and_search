@@ -68,10 +68,32 @@ function ratePercent(collected, total) {
     return total > 0 ? Math.floor((collected / total) * 100) : 0;
 }
 
-// 取得率の色（全ページ共通）。青の単色で、取得率が高いほど鮮やかで明るくなる濃淡グラデーション
+// 取得率の色（全ページ共通）。虹色グラデーション：低いほど赤、高いほど青（赤→橙→黄→黄緑→緑→青緑→青）
 function rateColor(percent) {
-    const t = Math.min(100, Math.max(0, percent)) / 100;
-    const s = 30 + 65 * t;   // 彩度 30% → 95%
-    const l = 16 + 44 * t;   // 明度 16% → 60%
-    return `hsl(210, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
+    const stops = [
+        [1, 0, 70, 50],
+        [30, 28, 88, 50],
+        [50, 45, 92, 48],
+        [60, 75, 62, 42],
+        [70, 125, 52, 42],
+        [80, 168, 62, 38],
+        [90, 212, 72, 52],
+        [100, 230, 75, 55]
+    ];
+    if (percent <= stops[0][0]) {
+        const s = stops[0];
+        return `hsl(${s[1]}, ${s[2]}%, ${s[3]}%)`;
+    }
+    for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i], b = stops[i + 1];
+        if (percent <= b[0]) {
+            const t = (percent - a[0]) / (b[0] - a[0]);
+            const h = a[1] + (b[1] - a[1]) * t;
+            const s = a[2] + (b[2] - a[2]) * t;
+            const l = a[3] + (b[3] - a[3]) * t;
+            return `hsl(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
+        }
+    }
+    const s = stops[stops.length - 1];
+    return `hsl(${s[1]}, ${s[2]}%, ${s[3]}%)`;
 }
