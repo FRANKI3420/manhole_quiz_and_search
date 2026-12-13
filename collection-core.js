@@ -155,17 +155,16 @@ function updateStats() {
     const collectRate = total > 0 ? Math.round((collectedCount / total) * 100) : 0;
     const dateRate = visitCollectedCount > 0 ? Math.round((datedCount / visitCollectedCount) * 100) : 0;
 
-    // 未所持のうち現地で手に入らない（配布終了）・入りにくい（中止中・在庫なし）枚数
+    // 未所持のうち現地で手に入らない（配布終了）枚数
     let statusSummaryHtml = '';
     if (Object.keys(cardStatusData).length > 0) {
-        let endedUncollected = 0, pausedUncollected = 0;
+        let endedUncollected = 0;
         masterData.forEach(card => {
             const st = getCardStatus(card);
             if (!st || getCardStat(card)?.collected) return;
             if (st.status === 'ended') endedUncollected++;
-            else pausedUncollected++;
         });
-        statusSummaryHtml = `<div style="font-size: 11px; color: #aaa; margin-top: 2px;">未所持のうち <span style="color:#ff6b6b;">配布終了 ${endedUncollected}枚</span> / <span style="color:#ffa94d;">中止・在庫なし ${pausedUncollected}枚</span></div>`;
+        statusSummaryHtml = `<div style="font-size: 11px; color: #aaa; margin-top: 2px;">未所持のうち <span style="color:#ff6b6b;">配布終了 ${endedUncollected}枚</span></div>`;
     }
 
     const statsText = document.querySelector('.stats-text');
@@ -373,7 +372,7 @@ function renderCollection() {
         });
     }
 
-    // 「配布終了・休止のみ表示」がONの場合、配布状況データのあるものだけに絞る
+    // 「配布終了のみ表示」がONの場合、配布状況データのあるものだけに絞る
     if (showStatusOnly) {
         filtered = filtered.filter(c => getCardStatus(c));
     }
