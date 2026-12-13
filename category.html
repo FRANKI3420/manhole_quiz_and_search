@@ -99,6 +99,13 @@
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                 <div style="font-size: 12px; color: #888; font-weight: bold;">📂 条件で絞り込む</div>
+
+                <label
+                    style="font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 10px; background: rgba(255,255,255,0.1); border-radius: 6px; user-select: none;">
+                    <input type="checkbox" id="statusFilter" onchange="handleFilterChange()"
+                        style="cursor: pointer; accent-color: #ffa94d; width: 18px; height: 18px; margin: 0;">
+                    配布終了・休止のみ
+                </label>
             </div>
 
             <div class="select-group" id="filterGroup">

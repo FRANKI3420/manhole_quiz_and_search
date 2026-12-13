@@ -112,7 +112,10 @@ async function setInitialLocation() {
 }
 
 // 初期ロード
-fetch('master_data.json').then(res => res.json()).then(async (data) => {
+Promise.all([
+    fetch('master_data.json').then(res => res.json()),
+    loadCardStatus()
+]).then(async ([data]) => {
     masterData = data;
     await migrateAddIdsToLocalStorage();
     updateStats();
@@ -152,6 +155,19 @@ function updateStats() {
     const collectRate = total > 0 ? Math.round((collectedCount / total) * 100) : 0;
     const dateRate = visitCollectedCount > 0 ? Math.round((datedCount / visitCollectedCount) * 100) : 0;
 
+    // 未所持のうち現地で手に入らない（配布終了）・入りにくい（中止中・在庫なし）枚数
+    let statusSummaryHtml = '';
+    if (Object.keys(cardStatusData).length > 0) {
+        let endedUncollected = 0, pausedUncollected = 0;
+        masterData.forEach(card => {
+            const st = getCardStatus(card);
+            if (!st || getCardStat(card)?.collected) return;
+            if (st.status === 'ended') endedUncollected++;
+            else pausedUncollected++;
+        });
+        statusSummaryHtml = `<div style="font-size: 11px; color: #aaa; margin-top: 2px;">未所持のうち <span style="color:#ff6b6b;">配布終了 ${endedUncollected}枚</span> / <span style="color:#ffa94d;">中止・在庫なし ${pausedUncollected}枚</span></div>`;
+    }
+
     const statsText = document.querySelector('.stats-text');
     if (statsText) {
         statsText.innerHTML = `
@@ -164,6 +180,7 @@ function updateStats() {
         <div style="font-size: 11px; color: #ffc107; margin-top: 2px;">
             日付登録済み: ${datedCount}枚 (登録率: ${dateRate}%)
         </div>
+        ${statusSummaryHtml}
     </div>
     `;
     }
@@ -316,6 +333,8 @@ function renderCollection() {
     const searchText = (document.getElementById('searchInput')?.value || "").trim().toLowerCase();
     const uncollectedElem = document.getElementById('uncollectedFilter');
     const showUncollectedOnly = uncollectedElem ? uncollectedElem.checked : false;
+    const statusElem = document.getElementById('statusFilter');
+    const showStatusOnly = statusElem ? statusElem.checked : false;
     const listDiv = document.getElementById('collectionList');
     if (!listDiv) return;
     const bulkArea = document.getElementById('bulkActionArea');
@@ -330,7 +349,7 @@ function renderCollection() {
             (d.id && d.id.toLowerCase().includes(searchText)) ||
             (d.old_id && d.old_id.toLowerCase().includes(searchText))
         );
-    } else if (pref || ed || showUncollectedOnly || currentCollab !== "") {
+    } else if (pref || ed || showUncollectedOnly || showStatusOnly || currentCollab !== "") {
         filtered = masterData.filter(d => {
             const pMatch = !pref || d.pref === pref;
             const eMatch = !ed || d.edition === ed;
@@ -352,6 +371,11 @@ function renderCollection() {
             const stats = getCardStat(c);
             return !stats || !stats.collected;
         });
+    }
+
+    // 「配布終了・休止のみ表示」がONの場合、配布状況データのあるものだけに絞る
+    if (showStatusOnly) {
+        filtered = filtered.filter(c => getCardStatus(c));
     }
 
     // フィルター内統計（IDベースで判定）
@@ -393,6 +417,11 @@ function renderCollection() {
         ${stats.memo}</div>`
             : "";
 
+        const distStatus = getCardStatus(c);
+        const statusBadge = distStatus ?
+            `<div style="font-size:9px; font-weight:bold; color:${CARD_STATUS_COLORS[distStatus.status]}; margin-top:2px;">${CARD_STATUS_LABELS[distStatus.status]}${distStatus.resume_undecided ? '（再開未定）' : ''}</div>`
+            : "";
+
         const methodBadge = (isCollected && stats?.method === 'purchase') ?
             `<div style="font-size:9px; color:#ffc107; margin-top:2px;">🛒購入${(stats.price !== undefined && stats.price !== null && stats.price !== "" && !isNaN(Number(stats.price))) ? ` ${Number(stats.price).toLocaleString()}円` : ""}</div>`
             : "";
@@ -406,7 +435,7 @@ ${CORE_CFG.alwaysColoredCards ? '' : '<div class="check-mark">✓</div>'}
 <img src="${c.url}" loading="lazy" alt="${c.city}" onerror="this.style.opacity='0.3';this.onerror=null;">
 <div class="card-info">
     <div style="font-weight:bold;">${c.city}</div>
-    ${memoText}${methodBadge}
+    ${memoText}${methodBadge}${statusBadge}
     <div class="date-text" style="font-size: 10px; color: ${hasDate ? '#4dabff' : '#ffc107'}; height: 12px; margin-top: 2px;">
         ${collectDateText}
     </div>

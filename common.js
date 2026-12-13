@@ -97,3 +97,26 @@ function rateColor(percent) {
     const s = stops[stops.length - 1];
     return `hsl(${s[1]}, ${s[2]}%, ${s[3]}%)`;
 }
+
+// --- 配布状況（配布終了・中止中・在庫なし）---
+// status.json（anythingsearch.info の在庫状況を基に作成）を読み込む。
+// データが無いカードは配布中として扱う。
+let cardStatusData = {};
+let cardStatusUpdated = '';
+const CARD_STATUS_LABELS = { ended: '配布終了', suspended: '中止中', out_of_stock: '在庫なし' };
+const CARD_STATUS_COLORS = { ended: '#ff6b6b', suspended: '#ffa94d', out_of_stock: '#ffd43b' };
+
+async function loadCardStatus() {
+    try {
+        const res = await fetch('status.json');
+        const json = await res.json();
+        cardStatusData = json.cards || {};
+        cardStatusUpdated = json.updated || '';
+    } catch (e) {
+        cardStatusData = {};
+    }
+}
+
+function getCardStatus(card) {
+    return card ? (cardStatusData[card.id] || null) : null;
+}
