@@ -34151,30 +34151,30 @@
     "id": "28-221-A",
     "pref": "兵庫県",
     "city": "丹波篠山市",
-    "url": "http://www.gk-p.jp/wp-content/uploads/mhc/28-221-A-02.jpg",
+    "url": "https://franki3420.github.io/manhole_quiz_and_search/28-221-A.jpg",
     "edition": "第05弾",
     "card_id": "28-221-A",
     "old_id": "丹波篠山市",
     "palette": [
       {
-        "hex": "#f7f8f8",
-        "ratio": 33.6
+        "hex": "#263542",
+        "ratio": 31.0
       },
       {
-        "hex": "#2d3642",
-        "ratio": 29.6
+        "hex": "#bd8844",
+        "ratio": 25.0
       },
       {
-        "hex": "#707477",
-        "ratio": 15.2
+        "hex": "#c0c4c0",
+        "ratio": 15.6
       },
       {
-        "hex": "#adaeaf",
-        "ratio": 12.8
+        "hex": "#fdf9f2",
+        "ratio": 14.9
       },
       {
-        "hex": "#eb830a",
-        "ratio": 8.9
+        "hex": "#835e3f",
+        "ratio": 13.5
       }
     ],
     "tags": [
