@@ -116,6 +116,13 @@
                     <option value="">弾数を選択</option>
                 </select>
             </div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
+                <span style="font-size: 12px; color: #888; font-weight: bold;">並び順</span>
+                <button type="button" class="sort-btn" data-sort="city" onclick="setSortOrder('city')"
+                    style="padding: 6px 14px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">市町村順</button>
+                <button type="button" class="sort-btn" data-sort="edition" onclick="setSortOrder('edition')"
+                    style="padding: 6px 14px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">弾順</button>
+            </div>
         </div>
 
         <div id="filterSection"

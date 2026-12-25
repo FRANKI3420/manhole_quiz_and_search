@@ -204,6 +204,7 @@ function initFilters() {
 
     const eds = [...new Set(masterData.map(d => d.edition))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     eds.forEach(e => eSel.innerHTML += `<option value="${e}">${e}</option>`);
+    updateSortButtons();
 }
 
 function toggleSelectionMode() {
@@ -268,6 +269,80 @@ function clearSearch() {
 
 // ★追加: 選択中のコラボフィルターを保持する変数
 let currentCollab = "";
+
+// --- 並び順（市町村順 / 弾順） ---
+let currentSort = localStorage.getItem('manhole_sort') === 'edition' ? 'edition' : 'city';
+
+function cardBaseName(c) {
+    return (c.city || '').replace(/\s*\([A-Z]\d+\)$/, '');
+}
+function cardSuffix(c) {
+    const m = (c.city || '').match(/\(([A-Z])(\d+)\)$/);
+    return m ? [m[1], parseInt(m[2], 10)] : ['', 0];
+}
+function editionNum(c) {
+    const m = (c.edition || '').match(/\d+/);
+    return m ? parseInt(m[0], 10) : 999;
+}
+// 市町村コード（カードIDの真ん中の数字。JISの自治体コード順）
+function muniCode(c) {
+    const m = (c.id || '').match(/^\d+-(\d+)-/);
+    return m ? parseInt(m[1], 10) : 9999;
+}
+// 同じ市町村でコードが割れている場合に備え、市町村ごとの最小コードでまとめる
+let cityGroupCode = null;
+function groupCode(c) {
+    if (!cityGroupCode) {
+        cityGroupCode = {};
+        masterData.forEach(x => {
+            const k = x.pref + '|' + cardBaseName(x);
+            const code = muniCode(x);
+            if (cityGroupCode[k] === undefined || code < cityGroupCode[k]) cityGroupCode[k] = code;
+        });
+    }
+    const v = cityGroupCode[c.pref + '|' + cardBaseName(c)];
+    return v === undefined ? muniCode(c) : v;
+}
+// 市町村順（都道府県順→市町村コード順）。同じ市町村は A001→B001→C001 の順
+function compareCity(a, b) {
+    const pa = prefOrder.indexOf(a.pref);
+    const pb = prefOrder.indexOf(b.pref);
+    if (pa !== pb) return pa - pb;
+    const ga = groupCode(a);
+    const gb = groupCode(b);
+    if (ga !== gb) return ga - gb;
+    const n = cardBaseName(a).localeCompare(cardBaseName(b), 'ja');
+    if (n !== 0) return n;
+    const [la, na] = cardSuffix(a);
+    const [lb, nb] = cardSuffix(b);
+    if (la !== lb) return la < lb ? -1 : 1;
+    return na - nb;
+}
+function sortCards(list) {
+    const arr = [...list];
+    if (currentSort === 'edition') {
+        arr.sort((a, b) => (editionNum(a) - editionNum(b)) || compareCity(a, b));
+    } else {
+        arr.sort((a, b) => compareCity(a, b) || (editionNum(a) - editionNum(b)));
+    }
+    return arr;
+}
+function updateSortButtons() {
+    document.querySelectorAll('.sort-btn').forEach(b => {
+        const on = b.dataset.sort === currentSort;
+        b.classList.toggle('active', on);
+        b.style.background = on ? '#4dabff' : '#222';
+        b.style.color = on ? '#fff' : '#aaa';
+        b.style.borderColor = on ? '#4dabff' : '#444';
+    });
+}
+function setSortOrder(mode) {
+    currentSort = mode;
+    localStorage.setItem('manhole_sort', mode);
+    updateSortButtons();
+    renderCollection();
+}
+
 
 // ★追加: コラボボタンを押した時の処理
 
@@ -376,6 +451,9 @@ function renderCollection() {
     if (showStatusOnly) {
         filtered = filtered.filter(c => getCardStatus(c));
     }
+
+    // 並び順（市町村順 / 弾順）を適用
+    filtered = sortCards(filtered);
 
     // フィルター内統計（IDベースで判定）
     if (statsDiv) {
