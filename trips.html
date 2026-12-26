@@ -276,7 +276,7 @@
     <header class="mh-common-header" style="margin: -15px -15px 14px;"><a href="index.html">‹ ポータル</a></header>
     <div class="nav">
         <a href="index.html" class="back-btn">← 戻る</a>
-        <h1>🧳 旅サマリー</h1>
+        <h1><span class="mh-ic mh-ic-trip mh-heading-ic"></span>旅サマリー</h1>
     </div>
 
     <div class="rule-note">
@@ -377,7 +377,7 @@
                 .sort((a, b) => b[1].visits - a[1].visits || b[1].cards - a[1].cards)
                 .map(([pref, v]) => `<button type="button" class="visit-chip" data-pref="${escapeHtml(pref)}" title="取得 ${v.cards}枚 ・ 最終 ${v.last.replace(/-/g, '/')}" onclick="togglePrefFilter('${pref}')">${escapeHtml(pref)} <b>${v.visits}回</b></button>`).join('');
             document.getElementById('prefVisits').innerHTML =
-                `<div class="visit-list"><h2>🗾 都道府県別の訪問回数</h2><div style="font-size: 11px; color: #888; margin-bottom: 8px;">県名をタップすると、その県を含む旅だけ表示します（もう一度タップで解除）</div><div class="visit-chips">${visitRows}</div></div>`;
+                `<div class="visit-list"><h2><span class="mh-ic mh-ic-map mh-heading-ic"></span>都道府県別の訪問回数</h2><div style="font-size: 11px; color: #888; margin-bottom: 8px;">県名をタップすると、その県を含む旅だけ表示します（もう一度タップで解除）</div><div class="visit-chips">${visitRows}</div></div>`;
             refreshPrefFilterUI();
         }
 
@@ -421,7 +421,7 @@
                 const months = [...new Set(t.dates.map(d => d.slice(0, 7)))];
                 const calLinks = months.map(ym => {
                     const [yy, mm] = ym.split('-');
-                    return `<a class="cal-link" href="calender.html?target=${ym}">📅 ${yy}年${Number(mm)}月のカレンダーへ</a>`;
+                    return `<a class="cal-link" href="calender.html?target=${ym}"><span class="mh-ic mh-ic-calendar" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></span>${yy}年${Number(mm)}月のカレンダーへ</a>`;
                 }).join('');
                 const detail = t.dates.map(d => {
                     const names = byDate.get(d).map(c => `${escapeHtml(c.city)}（${escapeHtml(c.edition)}）`).join('、');

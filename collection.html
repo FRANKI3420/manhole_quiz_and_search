@@ -35,108 +35,65 @@
         <div class="stats-text"></div>
     </header>
 
-    <div style="margin-top: 15px; display: flex; flex-direction: row; gap: 8px; justify-content: center; width: 100%;">
-        <a href="calender.html" style="
-        flex: 1;
-        padding: 10px 4px;
-        background: #333;
-        color: #4dabff;
-        text-decoration: none;
-        font-size: 12px;
-        border: 1px solid #4dabff;
-        border-radius: 8px;
-        text-align: center;
-        font-weight: bold;
-    ">📅 カレンダー</a>
+    <div class="mh-nav-row mh-nav-row--inset">
+        <a href="calender.html" class="mh-nav-link"><span class="mh-ic mh-ic-calendar"></span>カレンダー</a>
 
-        <a href="stats.html" style="
-        flex: 1;
-        padding: 10px 4px;
-        background: #333;
-        color: #4dabff;
-        text-decoration: none;
-        font-size: 12px;
-        border: 1px solid #4dabff;
-        border-radius: 8px;
-        text-align: center;
-        font-weight: bold;
-    ">📊 統計</a>
+        <a href="stats.html" class="mh-nav-link"><span class="mh-ic mh-ic-chart"></span>統計</a>
 
-        <a href="category.html" style="
-        flex: 1;
-        padding: 10px 4px;
-        background: #333;
-        color: #4dabff;
-        text-decoration: none;
-        font-size: 12px;
-        border: 1px solid #4dabff;
-        border-radius: 8px;
-        text-align: center;
-        font-weight: bold;
-    ">🏠 カード図鑑</a>
+        <a href="category.html" class="mh-nav-link"><span class="mh-ic mh-ic-grid"></span>カード図鑑</a>
     </div>
 
-    <div class="control-panel">
+    <div class="control-panel control-panel--top">
         <div id="prefStatsContainer">
             <div class="stats-title">
                 <span>都道府県別 制覇率</span>
                 <span style="display: flex; align-items: center; gap: 8px;">
                     <small id="totalProgressText" style="color:#888;"></small>
-                    <button type="button" onclick="toggleStatsSection('prefStatsGrid', this)"
-                    style="font-size: 11px; padding: 3px 10px; background: #333; color: #4dabff; border: 1px solid #4dabff; border-radius: 20px; cursor: pointer;">開く ▼</button>
+                    <button type="button" class="mh-toggle-btn" onclick="toggleStatsSection('prefStatsGrid', this)">開く ▼</button>
                 </span>
             </div>
             <div id="prefStatsGrid" class="pref-grid" style="display: none;"></div>
         </div>
 
-        <div id="editionStatsContainer" style="background: #222; border-radius: 12px; padding: 15px; margin-bottom: 20px;">
+        <div id="editionStatsContainer" class="mh-stats-box">
             <div class="stats-title">
                 <span>弾数別 制覇率</span>
-                <button type="button" onclick="toggleStatsSection('editionStatsGrid', this)"
-                    style="font-size: 11px; padding: 3px 10px; background: #333; color: #4dabff; border: 1px solid #4dabff; border-radius: 20px; cursor: pointer;">開く ▼</button>
+                <button type="button" class="mh-toggle-btn" onclick="toggleStatsSection('editionStatsGrid', this)">開く ▼</button>
             </div>
             <div id="editionStatsGrid" style="display: none;"></div>
         </div>
 
 
-        <div id="searchSection"
-            style="margin: 15px 0; padding: 12px; background: #1a1a1a; border-radius: 10px; border: 1px solid #333;">
-            <div style="font-size: 11px; color: #4dabff; margin-bottom: 6px; font-weight: bold;">🔍 市町村名で自由検索</div>
-            <div style="position: relative; width: 100%;">
-                <input type="text" id="searchInput" placeholder="例：神戸市、流域下水道..." oninput="handleSearchInput()"
-                    style="width: 100%; padding: 12px 40px 12px 12px; background: #222; color: white; border: 2px solid #4dabff; border-radius: 8px; box-sizing: border-box; font-size: 16px; outline: none;">
-
-                <span id="clearSearchBtn" onclick="clearSearch()"
-                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); 
-                               width: 24px; height: 24px; background: #444; color: #fff; 
-                               border-radius: 50%; display: none; align-items: center; 
-                               justify-content: center; cursor: pointer; font-size: 14px; font-weight: bold; z-index: 5;">✕</span>
+        <div id="searchSection" class="mh-panel" style="margin-top: 15px;">
+            <div class="mh-search-title"><span class="mh-ic mh-ic-search"></span>市町村名で自由検索</div>
+            <div class="mh-search-wrap">
+                <input type="text" id="searchInput" class="mh-search-input" placeholder="例：神戸市、流域下水道..." oninput="handleSearchInput()">
+                <span id="clearSearchBtn" class="mh-clear-btn" onclick="clearSearch()">✕</span>
             </div>
-            <div style="font-size: 10px; color: #666; margin-top: 5px;">※入力すると下のフィルターはリセットされます</div>
+            <div class="mh-note">※入力すると下のフィルターはリセットされます</div>
         </div>
 
-        <div style="text-align: center; color: #444; font-size: 12px; margin: 10px 0;">OR</div>
+        <div class="mh-or">OR</div>
 
-        <div id="filterSection"
-            style="margin: 0 0 15px 0; padding: 12px; background: #1a1a1a; border-radius: 10px; border: 1px solid #333;">
+        <div id="filterSection" class="mh-panel">
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <div style="font-size: 12px; color: #888; font-weight: bold;">📂 条件で絞り込む</div>
+            <div class="mh-panel-head">
+                <div class="mh-panel-title"><span class="mh-ic mh-ic-filter"></span>条件で絞り込む</div>
 
-                <label
-                    style="font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 10px; background: rgba(255,255,255,0.1); border-radius: 6px; user-select: none;">
-                    <input type="checkbox" id="uncollectedFilter" onchange="handleFilterChange()"
-                        style="cursor: pointer; accent-color: #4dabff; width: 18px; height: 18px; margin: 0;">
+                <label class="mh-toggle-chip">
+                    <input type="checkbox" id="uncollectedFilter" onchange="handleFilterChange()">
                     未取得のみ
                 </label>
-                <label
-                    style="font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 10px; background: rgba(255,255,255,0.1); border-radius: 6px; user-select: none;">
-                    <input type="checkbox" id="statusFilter" onchange="handleFilterChange()"
-                        style="cursor: pointer; accent-color: #ffa94d; width: 18px; height: 18px; margin: 0;">
+                <label class="mh-toggle-chip mh-toggle-chip--warning">
+                    <input type="checkbox" id="statusFilter" onchange="handleFilterChange()">
                     配布終了のみ
                 </label>
             </div>
 
+            </div>
+    </div>
+
+    <div class="mh-sticky-filter">
             <div class="select-group" id="filterGroup">
                 <select id="prefFilter" onchange="handleFilterChange()">
                     <option value="">都道府県を選択</option>
@@ -145,178 +102,144 @@
                     <option value="">弾数を選択</option>
                 </select>
             </div>
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
-                <span style="font-size: 12px; color: #888; font-weight: bold;">並び順</span>
-                <button type="button" class="sort-btn" data-sort="city" onclick="setSortOrder('city')"
-                    style="padding: 6px 14px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">市町村順</button>
-                <button type="button" class="sort-btn" data-sort="edition" onclick="setSortOrder('edition')"
-                    style="padding: 6px 14px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">弾順</button>
+            <div class="mh-sort-row">
+                <span class="mh-sort-label">並び順</span>
+                <button type="button" class="sort-btn" data-sort="city" onclick="setSortOrder('city')">市町村順</button>
+                <button type="button" class="sort-btn" data-sort="edition" onclick="setSortOrder('edition')">弾順</button>
+                <span class="mh-sort-sep"></span>
+                <span class="mh-sort-label">列数</span>
+                <button type="button" class="grid-btn" data-cols="2" onclick="setGridCols(2)">2列</button>
+                <button type="button" class="grid-btn" data-cols="3" onclick="setGridCols(3)">3列</button>
+                <button type="button" class="grid-btn" data-cols="4" onclick="setGridCols(4)">4列</button>
             </div>
-        </div>
+    </div>
 
-        <div id="filterSection"
-            style="margin: 0 0 15px 0; padding: 12px; background: #1a1a1a; border-radius: 10px; border: 1px solid #333;">
+    <div class="control-panel control-panel--bottom">
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div id="filterSection" class="mh-panel">
+
+            <div class="mh-panel-head">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 12px; color: #888; font-weight: bold;">📂 ピクトグラム・コラボで絞り込む</span>
-                    <button type="button" id="collabToggleBtn" onclick="toggleCollabSection()"
-                        style="font-size: 11px; padding: 3px 10px; background: #333; color: #4dabff; border: 1px solid #4dabff; border-radius: 20px; cursor: pointer;">開く ▼</button>
-                    <span id="collabCurrent" style="font-size: 12px; color: #4dabff; font-weight: bold;"></span>
+                    <span class="mh-panel-title"><span class="mh-ic mh-ic-filter"></span>ピクトグラム・コラボで絞り込む</span>
+                    <button type="button" id="collabToggleBtn" class="mh-toggle-btn" onclick="toggleCollabSection()">開く ▼</button>
+                    <span id="collabCurrent" class="mh-collab-current"></span>
                 </div>
 
-                <label
-                    style="font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 10px; background: rgba(255,255,255,0.1); border-radius: 6px; user-select: none;">
-                    <input type="checkbox" id="uncollectedFilter" onchange="handleFilterChange()"
-                        style="cursor: pointer; accent-color: #4dabff; width: 18px; height: 18px; margin: 0;">
+                <label class="mh-toggle-chip">
+                    <input type="checkbox" id="uncollectedFilter" onchange="handleFilterChange()">
                     未取得のみ
                 </label>
             </div>
 
-            <div id="collabButtons" style="display: none; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+            <div id="collabButtons" class="mh-collab-buttons" style="display: none;">
                 <!-- すべてクリア -->
-                <button type="button" class="collab-btn active" onclick="setCollabFilter('', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #333; color: #fff; border: 1px solid #555; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn active" onclick="setCollabFilter('', this)">
                     すべて
                 </button>
 
                 <!-- コラボ -->
-                <button type="button" class="collab-btn" onclick="setCollabFilter('ガンダム', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('ガンダム', this)">
                     🤖 ガンダム
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('アイドルマスター', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('アイドルマスター', this)">
                     ⭐ アイドルマスター
                 </button>
 
                 <!-- ピクトグラム（32種） -->
-                <button type="button" class="collab-btn" onclick="setCollabFilter('花', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('花', this)">
                     🌸 花
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('木', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('木', this)">
                     🌳 木
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('鳥', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('鳥', this)">
                     🐦 鳥
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('魚', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('魚', this)">
                     🐟 魚
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('動物', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('動物', this)">
                     🦁 動物
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('昆虫', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('昆虫', this)">
                     🐞 昆虫
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('果物', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('果物', this)">
                     🍎 果物
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('野菜', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('野菜', this)">
                     🥦 野菜
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('名物品', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('名物品', this)">
                     🍱 名物品
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('観光名所', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('観光名所', this)">
                     🏯 観光名所
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('鉄道', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('鉄道', this)">
                     🚃 鉄道
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('乗物', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('乗物', this)">
                     🚗 乗物
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('祭', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('祭', this)">
                     🏮 祭
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('イベント', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('イベント', this)">
                     🎪 イベント
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('スポーツ', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('スポーツ', this)">
                     ⚽ スポーツ
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('偉人', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('偉人', this)">
                     👤 偉人
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('文学史', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('文学史', this)">
                     📖 文学史
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('おとぎ話', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('おとぎ話', this)">
                     🐉 おとぎ話
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('キャラクター', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('キャラクター', this)">
                     👾 キャラクター
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('広告宣伝', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('広告宣伝', this)">
                     📢 広告宣伝
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('富士山', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('富士山', this)">
                     🗻 富士山
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('お城', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('お城', this)">
                     🏰 お城
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('橋梁', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('橋梁', this)">
                     🌉 橋梁
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('歴史的建造物', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('歴史的建造物', this)">
                     🏛️ 歴史的建造物
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('幾何学模様', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('幾何学模様', this)">
                     🔷 幾何学模様
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('その他', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('その他', this)">
                     ❓ その他
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('海', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('海', this)">
                     🌊 海
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('山', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('山', this)">
                     ⛰️ 山
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('川', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('川', this)">
                     🏞️ 川
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('湖・沼', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('湖・沼', this)">
                     🚣 湖・沼
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('世界遺産', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('世界遺産', this)">
                     🌍 世界遺産
                 </button>
-                <button type="button" class="collab-btn" onclick="setCollabFilter('下水道施設', this)"
-                    style="padding: 6px 12px; font-size: 12px; background: #222; color: #aaa; border: 1px solid #444; border-radius: 20px; cursor: pointer;">
+                <button type="button" class="collab-btn" onclick="setCollabFilter('下水道施設', this)">
                     🏭 下水道施設
                 </button>
             </div>
@@ -325,8 +248,7 @@
 
     </div>
 
-    <div id="filterStats"
-        style="padding: 10px; background: #222; text-align: center; font-size: 13px; color: #4dabff; border-bottom: 1px solid #333; display: none;">
+    <div id="filterStats">
         表示中: <span id="currentFilteredCount">0</span>枚 （取得済み: <span id="currentCollectedInFilter">0</span>枚）
     </div>
     <div id="selectionModeArea" style="text-align: center; margin: 10px 0; display:none;">
@@ -376,7 +298,7 @@
                 <p id="modalSub" style="color: #888; font-size: 13px; margin-bottom: 8px;"></p>
                 <button id="customSearchBtn" class="btn-main" onclick="goToSearchPage()"
                     style="width: 70%; background: #444; color: #fff; padding: 8px; font-size: 13px; border-radius: 6px; margin: 0 auto; display: block;">
-                    🔍 画像で判定・検索
+                    <span class="mh-ic mh-ic-search" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;"></span>画像で判定・検索
                 </button>
             </div>
 
@@ -391,7 +313,7 @@
 
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <label style="font-size: 11px; color: #4dabff;">取得方法</label>
-                    <select id="collectMethod" onchange="togglePriceField()" style="width: 60%; margin: 0; padding: 5px; background: #333; color: #fff; border: 1px solid #444; border-radius: 4px;">
+                    <select id="collectMethod" class="mh-select-sm" onchange="togglePriceField()" style="width: 60%; margin: 0;">
                         <option value="visit">現地取得</option>
                         <option value="purchase">購入</option>
                     </select>
@@ -443,7 +365,7 @@
         <input type="file" id="importFile" style="display:none" onchange="importBackup(event)">
     </div>
     <div style="margin-top: 20px;">
-        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">☁️ Google Drive 自動バックアップ</div>
+        <div style="font-size: 12px; color: #666; margin-bottom: 8px;"><span class="mh-ic mh-ic-cloud" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;"></span>Google Drive 自動バックアップ</div>
         <div id="driveStatus" style="font-size: 11px; color: #888; margin-bottom: 8px;">未設定</div>
         <div id="driveSetup" style="margin-bottom: 8px;">
             <input type="text" id="driveClientId" placeholder="Google クライアントID"

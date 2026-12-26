@@ -298,51 +298,18 @@
         </a>
     </header>
 
-    <div style="margin-top: 15px; display: flex; flex-direction: row; gap: 8px; justify-content: center; width: 100%;">
-        <a href="collection.html" style="
-                flex: 1;
-                padding: 10px 4px;
-                background: #333;
-                color: #4dabff;
-                text-decoration: none;
-                font-size: 12px;
-                border: 1px solid #4dabff;
-                border-radius: 8px;
-                text-align: center;
-                font-weight: bold;
-            ">🗃️ コレクション</a>
+    <div class="mh-nav-row">
+        <a href="collection.html" class="mh-nav-link"><span class="mh-ic mh-ic-book"></span>コレクション</a>
 
-        <a href="calender.html" style="
-                flex: 1;
-                padding: 10px 4px;
-                background: #333;
-                color: #4dabff;
-                text-decoration: none;
-                font-size: 12px;
-                border: 1px solid #4dabff;
-                border-radius: 8px;
-                text-align: center;
-                font-weight: bold;
-            ">📅 カレンダー</a>
+        <a href="calender.html" class="mh-nav-link"><span class="mh-ic mh-ic-calendar"></span>カレンダー</a>
 
-        <a href="category.html" style="
-                flex: 1;
-                padding: 10px 4px;
-                background: #333;
-                color: #4dabff;
-                text-decoration: none;
-                font-size: 12px;
-                border: 1px solid #4dabff;
-                border-radius: 8px;
-                text-align: center;
-                font-weight: bold;
-            ">🗃️ カード図鑑</a>
+        <a href="category.html" class="mh-nav-link"><span class="mh-ic mh-ic-grid"></span>カード図鑑</a>
     </div>
 
 
     <div class="map-container">
         <div style="text-align: center; margin-bottom: 10px; font-weight: bold; color: #aaa; font-size: 14px;">
-            🗺️ 獲得エリアマップ
+            <span class="mh-ic mh-ic-map mh-heading-ic"></span>獲得エリアマップ
         </div>
         <svg id="japanMap" viewBox="0 0 802 727" width="100%" style="display: block; height: auto;">
             <defs>
@@ -365,8 +332,7 @@
             <span>都道府県別 制覇率</span>
             <span style="display: flex; align-items: center; gap: 8px;">
                 <small id="totalProgressText" style="color:#888;"></small>
-                <button type="button" onclick="toggleStatsSection('prefStatsGrid', this)"
-                    style="font-size: 11px; padding: 3px 10px; background: #333; color: #4dabff; border: 1px solid #4dabff; border-radius: 20px; cursor: pointer;">開く ▼</button>
+                <button type="button" class="mh-toggle-btn" onclick="toggleStatsSection('prefStatsGrid', this)">開く ▼</button>
             </span>
         </div>
         <div id="prefStatsGrid" class="pref-grid" style="display: none;"></div>
@@ -376,8 +342,7 @@
         style="background: #1e1e1e; padding: 15px; border-radius: 12px; border: 1px solid #333; margin-top: 20px;">
         <div class="stats-title" style="margin-bottom: 15px;">
             <span>弾数別 制覇率</span>
-            <button type="button" onclick="toggleStatsSection('editionStatsGrid', this)"
-                    style="font-size: 11px; padding: 3px 10px; background: #333; color: #4dabff; border: 1px solid #4dabff; border-radius: 20px; cursor: pointer;">開く ▼</button>
+            <button type="button" class="mh-toggle-btn" onclick="toggleStatsSection('editionStatsGrid', this)">開く ▼</button>
         </div>
         <div id="editionStatsGrid" style="display: none;"></div>
     </div>
@@ -404,7 +369,7 @@
             <b id="avgCount">0.0</b>
         </div>
         <div class="stat-box" style="grid-column: span 2;">
-            <div>🏁 全制覇の到達予測</div>
+            <div><span class="mh-ic mh-ic-flag mh-heading-ic"></span>全制覇の到達予測</div>
             <b id="forecastText" style="font-size: 15px;">-</b>
             <div id="forecastNote" style="font-size: 11px; color: #888; margin-top: 2px;"></div>
         </div>
@@ -820,7 +785,7 @@
             const remaining = total - collected;
 
             if (remaining <= 0) {
-                textEl.textContent = '🎉 全制覇達成！';
+                textEl.textContent = '全制覇達成！';
                 if (noteEl) noteEl.textContent = '';
                 return;
             }

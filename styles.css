@@ -2,8 +2,8 @@ body {
             font-family: sans-serif;
             margin: 0;
             padding: 0;
-            background: #121212;
-            color: #eee;
+            background: var(--mh-bg, #121212);
+            color: var(--mh-text, #eee);
         }
 
 header {
@@ -54,7 +54,7 @@ header div[style*="font-size:16px"] {
 /* 達成率バッジの装飾 */
 
 .rate-badge {
-            background: #4dabff;
+            background: var(--mh-accent, #4dabff);
             color: white;
             padding: 3px 12px;
             border-radius: 20px;
@@ -70,7 +70,7 @@ header div[style*="font-size:16px"] {
         }
 
 #totalProgress {
-            background: #4dabff;
+            background: var(--mh-accent, #4dabff);
             height: 100%;
             width: 0%;
             transition: width 0.5s;
@@ -86,7 +86,17 @@ header div[style*="font-size:16px"] {
 .control-panel {
             background: #1f1f1f;
             padding: 15px;
-            border-bottom: 1px solid #444;
+            border-bottom: 1px solid var(--mh-border-strong, #444);
+        }
+
+/* スティッキーバーを挟むための分割パネル */
+.control-panel--top {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+.control-panel--bottom {
+            padding-top: 0;
         }
 
 .select-group {
@@ -98,12 +108,12 @@ header div[style*="font-size:16px"] {
 select {
             flex: 1;
             height: 40px;
-            background: #333;
+            background-color: var(--mh-surface-3, #2a2a2a);
             color: white;
-            border: 1px solid #555;
-            border-radius: 6px;
-            font-size: 14px;
-            padding: 0 5px;
+            border: 1px solid var(--mh-border-strong, #444);
+            border-radius: var(--mh-radius-s, 6px);
+            font-size: var(--mh-font-m, 14px);
+            padding: 0 32px 0 10px;
         }
 
 .backup-row {
@@ -115,11 +125,11 @@ select {
 
 .btn-utility {
             background: none;
-            border: 1px solid #555;
-            color: #888;
+            border: 1px solid var(--mh-border-strong, #444);
+            color: var(--mh-muted, #999);
             padding: 5px 10px;
-            border-radius: 4px;
-            font-size: 11px;
+            border-radius: var(--mh-radius-s, 6px);
+            font-size: var(--mh-font-xs, 11px);
             cursor: pointer;
         }
 
@@ -127,19 +137,26 @@ select {
 
 #collectionList {
             padding: 10px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: repeat(var(--mh-grid-cols, 3), 1fr);
+            gap: 12px 8px;
+            align-items: start;
         }
+
+#collectionList.cols-2 { --mh-grid-cols: 2; }
+#collectionList.cols-3 { --mh-grid-cols: 3; }
+#collectionList.cols-4 { --mh-grid-cols: 4; }
+
+#collectionList.cols-2 .card-info { font-size: 14px; }
+#collectionList.cols-4 .card-info { font-size: 11px; }
+#collectionList .empty-state { grid-column: 1 / -1; }
 
 .card-container {
             content-visibility: auto;
             /* 画面外のカードの描画負荷をカット */
             contain-intrinsic-size: auto 147px;
-            width: 31%;
-            margin-bottom: 15px;
-            background: #222;
-            border-radius: 5px;
+            background: var(--mh-surface-2, #222);
+            border-radius: var(--mh-radius-s, 6px);
             overflow: hidden;
             position: relative;
         }
@@ -169,8 +186,8 @@ select {
             text-align: center;
             padding: 8px 2px;
             /* 上下に余裕を持たせる */
-            background: #272729;
-            color: #eee;
+            background: var(--mh-surface-3, #2a2a2a);
+            color: var(--mh-text, #eee);
             /* 少し明るい白に */
             white-space: nowrap;
             /* 改行させない */
@@ -178,7 +195,7 @@ select {
             /* はみ出しを隠す */
             text-overflow: ellipsis;
             /* 長い名前は「...」にする */
-            border-top: 1px solid #444;
+            border-top: 1px solid var(--mh-border-strong, #444);
         }
 
 /* 選択モード中のテキストエリアの色を変える（さらに分かりやすく） */
@@ -192,28 +209,26 @@ select {
 /* カード全体のサイズ感を少し調整（3列表示を維持しつつ余白を最適化） */
 
 .card-container {
-            width: 31%;
-            margin-bottom: 12px;
-            background: #222;
-            border-radius: 8px;
-            /* 角を少し丸く */
+            background: var(--mh-surface-2, #222);
+            border-radius: var(--mh-radius-s, 6px);
             overflow: hidden;
             position: relative;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--mh-shadow, 0 4px 6px rgba(0, 0, 0, 0.3));
         }
 
 /* 取得チェックマーク */
 
 .check-mark {
             position: absolute;
-            top: 3px;
-            right: 3px;
-            background: #4dabff;
+            top: 6px;
+            right: 6px;
+            background: var(--mh-accent, #4dabff);
             color: white;
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            font-size: 10px;
+            font-size: 11px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
             display: none;
             align-items: center;
             justify-content: center;
@@ -242,25 +257,51 @@ select {
             top: 0;
             left: 0;
             width: 100vw;
-            height: 100vh;
-            background: #000;
+            height: 100dvh;
+            background: rgba(0, 0, 0, 0.65);
             z-index: 2000;
             justify-content: center;
-            align-items: center;
+            align-items: flex-end;
         }
 
 /* モーダル内側：スクロールさせない設定 */
 
+/* カード詳細はボトムシート表示 */
 .modal-content {
-            background: #1a1a1a;
+            background: var(--mh-surface, #1a1a1a);
             width: 100%;
-            height: 100%;
-            padding: 15px;
+            max-width: 640px;
+            height: 94dvh;
+            padding: 8px 15px calc(15px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
             overflow: hidden;
             /* スクロールを禁止 */
             box-sizing: border-box;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.55);
+            animation: mh-sheet-in 0.32s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+        }
+
+/* ドラッグハンドル風バー */
+.modal-content::before {
+            content: '';
+            align-self: center;
+            flex-shrink: 0;
+            width: 44px;
+            height: 5px;
+            border-radius: 999px;
+            background: var(--mh-border-strong, #444);
+            margin: 2px 0 10px;
+        }
+
+@keyframes mh-sheet-in {
+            from { transform: translateY(48px); opacity: 0.4; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+@media (prefers-reduced-motion: reduce) {
+            .modal-content { animation: none; }
         }
 
 /* 画像：余白を自動で埋める設定 */
@@ -280,10 +321,11 @@ select {
             width: 80%;
             padding: 8px;
             margin: 10px 0;
-            background: #333;
+            background: var(--mh-surface-3, #2a2a2a);
             color: white;
-            border: 1px solid #555;
-            border-radius: 5px;
+            border: 1px solid var(--mh-border-strong, #444);
+            border-radius: var(--mh-radius-s, 6px);
+            color-scheme: dark;
         }
 
 .btn-main {
@@ -602,3 +644,73 @@ select {
             }
         }
 
+
+
+/* ===== カード上のバッジ（弾・購入・配布終了・メモ・日付） ===== */
+.edition-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            z-index: 4;
+            background: rgba(0, 0, 0, 0.62);
+            color: #ddd;
+            font-size: 9px;
+            font-weight: bold;
+            line-height: 1;
+            padding: 3px 7px;
+            border-radius: var(--mh-radius-pill, 999px);
+            pointer-events: none;
+        }
+
+.card-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9px;
+            font-weight: bold;
+            line-height: 1.5;
+            padding: 1px 7px;
+            margin-top: 3px;
+            border-radius: var(--mh-radius-pill, 999px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+.card-badge .mh-ic {
+            width: 10px;
+            height: 10px;
+        }
+
+.card-badge--purchase {
+            color: var(--mh-gold, #ffc107);
+            background: rgba(255, 193, 7, 0.12);
+        }
+
+.card-badge--status {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+.card-memo {
+            font-size: 9px;
+            color: var(--mh-muted, #999);
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+.card-date {
+            font-size: 10px;
+            height: 12px;
+            margin-top: 2px;
+        }
+
+.card-date--has { color: var(--mh-accent, #4dabff); }
+.card-date--none { color: var(--mh-gold, #ffc107); }
+
+
+.filter-stats-main { margin-bottom: 5px; }
+.filter-stats-main .rate-badge { margin-left: 5px; }
+.filter-stats-sub {
+            font-size: var(--mh-font-xs, 11px);
+            color: var(--mh-gold, #ffc107);
+        }

@@ -111,6 +111,14 @@ async function setInitialLocation() {
     });
 }
 
+// 読み込み中スケルトン（master_data 取得完了まで表示し、描画時に置き換わる）
+function showSkeleton() {
+    const list = document.getElementById('collectionList');
+    if (!list) return;
+    list.innerHTML = Array.from({ length: 9 }, () =>
+        '<div class="mh-skeleton-card" aria-hidden="true"><div class="mh-skeleton-img"></div><div class="mh-skeleton-line"></div></div>'
+    ).join('');
+}
 // 初期ロード
 Promise.all([
     fetch('master_data.json').then(res => res.json()),
@@ -128,7 +136,11 @@ Promise.all([
     if (CORE_CFG.initLocationOnLoad && document.getElementById('prefFilter').value === "") {
         setInitialLocation();
     }
-}).catch(err => console.error("マスターデータの読み込みエラー:", err));
+}).catch(err => {
+    console.error("マスターデータの読み込みエラー:", err);
+    const list = document.getElementById('collectionList');
+    if (list) list.innerHTML = '<div class="empty-state">読み込みに失敗しました。再読み込みしてください</div>';
+});
 
 
 // 全体統計の更新
@@ -205,6 +217,7 @@ function initFilters() {
     const eds = [...new Set(masterData.map(d => d.edition))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     eds.forEach(e => eSel.innerHTML += `<option value="${e}">${e}</option>`);
     updateSortButtons();
+    applyGridCols();
 }
 
 function toggleSelectionMode() {
@@ -329,13 +342,34 @@ function sortCards(list) {
 }
 function updateSortButtons() {
     document.querySelectorAll('.sort-btn').forEach(b => {
-        const on = b.dataset.sort === currentSort;
-        b.classList.toggle('active', on);
-        b.style.background = on ? '#4dabff' : '#222';
-        b.style.color = on ? '#fff' : '#aaa';
-        b.style.borderColor = on ? '#4dabff' : '#444';
+        b.classList.toggle('active', b.dataset.sort === currentSort);
     });
 }
+
+// --- グリッド列数（2列 / 3列 / 4列、初期値は現行の3列） ---
+let currentGridCols = [2, 3, 4].includes(parseInt(localStorage.getItem('manhole_grid_cols'), 10))
+    ? parseInt(localStorage.getItem('manhole_grid_cols'), 10) : 3;
+
+function applyGridCols() {
+    const list = document.getElementById('collectionList');
+    if (list) {
+        list.classList.remove('cols-2', 'cols-3', 'cols-4');
+        list.classList.add(`cols-${currentGridCols}`);
+    }
+    document.querySelectorAll('.grid-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.cols, 10) === currentGridCols);
+    });
+}
+
+function setGridCols(cols) {
+    currentGridCols = cols;
+    localStorage.setItem('manhole_grid_cols', String(cols));
+    applyGridCols();
+}
+
+// 初期表示: スケルトン＋保存済みの列数を適用
+showSkeleton();
+applyGridCols();
 function setSortOrder(mode) {
     currentSort = mode;
     localStorage.setItem('manhole_sort', mode);
@@ -361,18 +395,8 @@ function setCollabFilter(val, btn) {
     if (cc) cc.textContent = val ? `選択中: ${val}` : '';
 
     // ボタンのハイライト切り替え
-    document.querySelectorAll('.collab-btn').forEach(b => {
-        b.classList.remove('active');
-        b.style.background = '#222';
-        b.style.color = '#aaa';
-        b.style.borderColor = '#444';
-    });
-    if (btn) {
-        btn.classList.add('active');
-        btn.style.background = '#333';
-        btn.style.color = '#fff';
-        btn.style.borderColor = '#555';
-    }
+    document.querySelectorAll('.collab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
 
     // ★追加: コラボ（ガンダム・アイマスなど）を選択した時、都道府県・弾数・検索ワードをクリア
     if (currentCollab !== "") {
@@ -467,11 +491,11 @@ function renderCollection() {
 
         statsDiv.style.display = 'block';
         statsDiv.innerHTML = `
-<div style="margin-bottom: 5px;">
+<div class="filter-stats-main">
 表示中: <b>${totalInFilter}</b>枚 / 取得済み: <b>${collectedCount}</b>枚
-<span class="rate-badge" style="margin-left:5px;">収集率: ${collectRateInFilter}%</span>
+<span class="rate-badge">収集率: ${collectRateInFilter}%</span>
 </div>
-<div style="font-size: 11px; color: #ffc107;">
+<div class="filter-stats-sub">
 表示内の日付登録: <b>${datedCountInFilter}</b>枚 (登録率: ${dateRateInFilter}%)
 </div>
 `;
@@ -490,17 +514,16 @@ function renderCollection() {
         const collectDateText = hasDate ? stats.date.replace(/-/g, '.') : (isCollected && stats?.method !== 'purchase' ? "日付未登録" : "");
 
         const memoText = stats?.memo ?
-            `<div style="font-size:9px; color:#aaa; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; margin-top:2px;">
-        ${stats.memo}</div>`
+            `<div class="card-memo">${stats.memo}</div>`
             : "";
 
         const distStatus = getCardStatus(c);
         const statusBadge = distStatus ?
-            `<div style="font-size:9px; font-weight:bold; color:${CARD_STATUS_COLORS[distStatus.status]}; margin-top:2px;">${CARD_STATUS_LABELS[distStatus.status]}${distStatus.resume_undecided ? '（再開未定）' : ''}</div>`
+            `<div><span class="card-badge card-badge--status" style="color:${CARD_STATUS_COLORS[distStatus.status]}">${CARD_STATUS_LABELS[distStatus.status]}${distStatus.resume_undecided ? '（再開未定）' : ''}</span></div>`
             : "";
 
         const methodBadge = (isCollected && stats?.method === 'purchase') ?
-            `<div style="font-size:9px; color:#ffc107; margin-top:2px;">🛒購入${(stats.price !== undefined && stats.price !== null && stats.price !== "" && !isNaN(Number(stats.price))) ? ` ${Number(stats.price).toLocaleString()}円` : ""}</div>`
+            `<div><span class="card-badge card-badge--purchase"><span class="mh-ic mh-ic-cart"></span>購入${(stats.price !== undefined && stats.price !== null && stats.price !== "" && !isNaN(Number(stats.price))) ? ` ${Number(stats.price).toLocaleString()}円` : ""}</span></div>`
             : "";
 
         let statusClass = CORE_CFG.alwaysColoredCards ? 'collected' : (isCollected ? 'collected' : '');
@@ -509,11 +532,12 @@ function renderCollection() {
         return `
 <div class="card-container ${statusClass}" data-id="${c.id}" onclick="handleCardClick('${c.id}')">
 ${CORE_CFG.alwaysColoredCards ? '' : '<div class="check-mark">✓</div>'}
+<span class="edition-badge">${c.edition}</span>
 <img src="${c.url}" loading="lazy" alt="${c.city}" onerror="this.style.opacity='0.3';this.onerror=null;">
 <div class="card-info">
     <div style="font-weight:bold;">${c.city}</div>
     ${memoText}${methodBadge}${statusBadge}
-    <div class="date-text" style="font-size: 10px; color: ${hasDate ? '#4dabff' : '#ffc107'}; height: 12px; margin-top: 2px;">
+    <div class="card-date ${hasDate ? 'card-date--has' : 'card-date--none'}">
         ${collectDateText}
     </div>
 </div>
@@ -780,16 +804,16 @@ function updateDriveStatus() {
     const dirty = localStorage.getItem('manhole_drive_backup_hash') !== driveHash(data);
     if (!driveTokenValid()) el.textContent = `ログインしていません（最終バックアップ: ${lastStr}）。自動保存にはログインが必要です`;
     else if (dirty) el.textContent = `ログイン中・バックアップ待ち…（最終: ${lastStr}）`;
-    else el.textContent = `✅ 自動バックアップ有効（最終: ${lastStr}）`;
+    else el.textContent = `✓ 自動バックアップ有効（最終: ${lastStr}）`;
 }
 
 function saveDriveClientId() {
     const inp = document.getElementById('driveClientId');
     const v = (inp.value || '').trim();
-    if (!v) { alert('クライアントIDを入力してください'); return; }
+    if (!v) { showToast('クライアントIDを入力してください', 'error'); return; }
     localStorage.setItem('manhole_drive_client_id', v);
     updateDriveStatus();
-    alert('保存しました。「Googleでログイン」を押してください');
+    showToast('保存しました。「Googleでログイン」を押してください', 'success');
 }
 
 function initDriveClient() {
@@ -805,7 +829,7 @@ function initDriveClient() {
                 updateDriveStatus();
                 scheduleAutoBackup(500);
             } else {
-                alert('ログインできませんでした');
+                showToast('ログインできませんでした', 'error');
             }
         }
     });
@@ -813,8 +837,8 @@ function initDriveClient() {
 }
 
 function driveLogin() {
-    if (!driveClientId()) { alert('先にクライアントIDを入力して保存してください'); return; }
-    if (!initDriveClient()) { alert('Googleログインの準備中です。数秒待ってからもう一度押してください'); return; }
+    if (!driveClientId()) { showToast('先にクライアントIDを入力して保存してください', 'error'); return; }
+    if (!initDriveClient()) { showToast('Googleログインの準備中です。数秒待ってからもう一度押してください'); return; }
     driveTokenClient.requestAccessToken();
 }
 
@@ -863,16 +887,16 @@ async function runAutoBackup() {
 }
 
 function driveBackupNow() {
-    if (!driveTokenValid()) { alert('先にGoogleでログインしてください'); return; }
+    if (!driveTokenValid()) { showToast('先にGoogleでログインしてください', 'error'); return; }
     runAutoBackup();
 }
 
 async function driveRestore() {
-    if (!driveTokenValid()) { alert('先にGoogleでログインしてください'); return; }
+    if (!driveTokenValid()) { showToast('先にGoogleでログインしてください', 'error'); return; }
     if (!confirm('Driveの自動バックアップで現在のデータを上書きしますか？')) return;
     try {
         const fileId = await driveFindFile();
-        if (!fileId) { alert('Driveに自動バックアップが見つかりません'); return; }
+        if (!fileId) { showToast('Driveに自動バックアップが見つかりません', 'error'); return; }
         const text = await (await driveApi(`drive/v3/files/${fileId}?alt=media`)).text();
         userStats = JSON.parse(text);
         localStorage.setItem('manhole_collection', JSON.stringify(userStats));
@@ -882,8 +906,8 @@ async function driveRestore() {
         updatePrefStats();
         updateEditionStats();
         updateDriveStatus();
-        alert('復元しました');
-    } catch (e) { alert('復元に失敗しました'); }
+        showToast('復元しました', 'success');
+    } catch (e) { showToast('復元に失敗しました', 'error'); }
 }
 
 window.addEventListener('load', () => {
@@ -911,8 +935,8 @@ function importBackup(event) {
             scheduleAutoBackup();
             updateStats();
             renderCollection();
-            alert('インポート完了');
-        } catch (e) { alert('形式エラー'); }
+            showToast('インポート完了', 'success');
+        } catch (e) { showToast('形式エラー', 'error'); }
     };
     reader.readAsText(file);
 }

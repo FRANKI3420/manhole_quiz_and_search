@@ -358,45 +358,12 @@
         </a>
     </header>
 
-    <div style="margin-top: 15px; display: flex; flex-direction: row; gap: 8px; justify-content: center; width: 100%;">
-        <a href="collection.html" style="
-            flex: 1;
-            padding: 10px 4px;
-            background: #333;
-            color: #4dabff;
-            text-decoration: none;
-            font-size: 12px;
-            border: 1px solid #4dabff;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-        ">🗃️ コレクション</a>
+    <div class="mh-nav-row">
+        <a href="collection.html" class="mh-nav-link"><span class="mh-ic mh-ic-book"></span>コレクション</a>
 
-        <a href="stats.html" style="
-            flex: 1;
-            padding: 10px 4px;
-            background: #333;
-            color: #4dabff;
-            text-decoration: none;
-            font-size: 12px;
-            border: 1px solid #4dabff;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-        ">📊 統計</a>
+        <a href="stats.html" class="mh-nav-link"><span class="mh-ic mh-ic-chart"></span>統計</a>
 
-        <a href="category.html" style="
-            flex: 1;
-            padding: 10px 4px;
-            background: #333;
-            color: #4dabff;
-            text-decoration: none;
-            font-size: 12px;
-            border: 1px solid #4dabff;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-        ">🗃️ カード図鑑</a>
+        <a href="category.html" class="mh-nav-link"><span class="mh-ic mh-ic-grid"></span>カード図鑑</a>
     </div>
 
 
@@ -406,11 +373,9 @@
                 style="background:none; border:none; color:white; cursor:pointer; padding:10px;">◀</button>
 
             <div style="display: flex; gap: 5px; align-items: center;">
-                <select id="yearSelect" onchange="jumpToDate()"
-                    style="background:#333; color:white; border:1px solid #555; border-radius:4px; padding:2px 5px;"></select>
+                <select id="yearSelect" class="mh-select-sm" onchange="jumpToDate()"></select>
                 <span>年</span>
-                <select id="monthSelect" onchange="jumpToDate()"
-                    style="background:#333; color:white; border:1px solid #555; border-radius:4px; padding:2px 5px;"></select>
+                <select id="monthSelect" class="mh-select-sm" onchange="jumpToDate()"></select>
                 <span>月</span>
             </div>
 
@@ -715,7 +680,7 @@
                             <img src="${card.url}" alt="${card.city}">
                             <div class="card-mini-info" style="flex:1;">
                                 <div style="font-weight:bold; color:#ffffff; font-size:14px;">${card.city}</div>
-                                ${memoText ? `<div style="font-size:12px; color:#dddddd; margin-top:4px; line-height:1.4; white-space: pre-wrap; word-break: break-all;">📝 ${memoText}</div>` : ''}
+                                ${memoText ? `<div style="font-size:12px; color:#dddddd; margin-top:4px; line-height:1.4; white-space: pre-wrap; word-break: break-all;"><span class="mh-ic mh-ic-note" style="width:12px;height:12px;vertical-align:-1px;margin-right:4px;"></span>${memoText}</div>` : ''}
                             </div>
                         `;
                     list.appendChild(cardEl);
@@ -794,7 +759,7 @@
                     <div style="border-top: 1px solid #444; padding-top: 15px;">
                         <button id="customSearchBtn" onclick="goToSearchPage()"
                             style="width: 100%; background: #444; color: #fff; padding: 10px; font-size: 13px; border-radius: 6px; border: none; cursor: pointer; display: block;">
-                            🔍 画像で判定・検索
+                            <span class="mh-ic mh-ic-search" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;"></span>画像で判定・検索
                         </button>
                     </div>
                 `;
@@ -819,7 +784,7 @@
             localStorage.setItem('manhole_collection', JSON.stringify(userStats));
 
             const originalText = btn.textContent;
-            btn.textContent = "✅ 保存完了";
+            btn.textContent = "✓ 保存完了";
             btn.style.background = "#28a745";
 
             setTimeout(() => {

@@ -120,3 +120,28 @@ async function loadCardStatus() {
 function getCardStatus(card) {
     return card ? (cardStatusData[card.id] || null) : null;
 }
+
+// --- トースト通知（alert の置き換え） ---
+// type: 'info'（既定）/ 'success' / 'error'。連続表示は積み替え（前の表示を置き換える）。
+let mhToastTimer = null;
+function showToast(message, type) {
+    let container = document.getElementById('mhToastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'mhToastContainer';
+        (document.body || document.documentElement).appendChild(container);
+    }
+    container.innerHTML = '';
+    const toast = document.createElement('div');
+    toast.className = 'mh-toast' + (type && type !== 'info' ? ` mh-toast--${type}` : '');
+    toast.setAttribute('role', 'status');
+    toast.textContent = message;
+    container.appendChild(toast);
+    // 次フレームで .show を付けてふわっと表示
+    requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+    if (mhToastTimer) clearTimeout(mhToastTimer);
+    mhToastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 300);
+    }, 3200);
+}
