@@ -214,6 +214,8 @@ select {
             overflow: hidden;
             position: relative;
             box-shadow: var(--mh-shadow, 0 4px 6px rgba(0, 0, 0, 0.3));
+            content-visibility: auto;
+            contain-intrinsic-size: auto 190px;
         }
 
 /* 取得チェックマーク */

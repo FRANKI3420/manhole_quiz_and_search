@@ -648,9 +648,7 @@ select {
     z-index: 110;
     margin: 0 15px 15px;
     padding: 10px var(--mh-space-3);
-    background: rgba(26, 26, 26, 0.97);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: #1a1a1a;
     border: 1px solid var(--mh-border);
     border-radius: var(--mh-radius-m);
     box-shadow: var(--mh-shadow);
