@@ -504,8 +504,41 @@ function renderCollection() {
     if (bulkArea) bulkArea.style.display = (filtered.length > 0) ? 'block' : 'none';
     updateBulkButtonUI();
 
-    // カード描画処理
-    listDiv.innerHTML = filtered.map(c => {
+    // カード描画処理（全件一括描画は重いので60枚ずつ追加表示）
+    currentFiltered = filtered;
+    renderedCount = 0;
+    listDiv.innerHTML = '';
+    appendCards();
+}
+
+let currentFiltered = [];
+let renderedCount = 0;
+const RENDER_CHUNK = 60;
+let loadMoreObserver = null;
+
+function appendCards() {
+    const listDiv = document.getElementById('collectionList');
+    if (!listDiv) return;
+    const oldBtn = document.getElementById('loadMoreBtn');
+    if (oldBtn) oldBtn.remove();
+    const chunk = currentFiltered.slice(renderedCount, renderedCount + RENDER_CHUNK);
+    renderedCount += chunk.length;
+    listDiv.insertAdjacentHTML('beforeend', chunk.map(cardHtml).join(''));
+    if (renderedCount < currentFiltered.length) {
+        listDiv.insertAdjacentHTML('beforeend',
+            `<button type="button" id="loadMoreBtn" class="mh-load-more" onclick="appendCards()">もっと表示（残り${currentFiltered.length - renderedCount}枚）</button>`);
+        const btn = document.getElementById('loadMoreBtn');
+        if (window.IntersectionObserver && btn) {
+            if (loadMoreObserver) loadMoreObserver.disconnect();
+            loadMoreObserver = new IntersectionObserver(entries => {
+                if (entries.some(e => e.isIntersecting)) appendCards();
+            }, { rootMargin: '600px' });
+            loadMoreObserver.observe(btn);
+        }
+    }
+}
+
+function cardHtml(c) {
         if (!c.url) return '';
         const stats = getCardStat(c);
         const isCollected = stats?.collected;
@@ -543,7 +576,6 @@ ${CORE_CFG.alwaysColoredCards ? '' : '<div class="check-mark">✓</div>'}
 </div>
 </div>
 `;
-    }).join('');
 }
 
 function handleCardClick(cardId) {

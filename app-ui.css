@@ -795,3 +795,16 @@ select {
 .mh-panel > .mh-panel-head:last-child {
     margin-bottom: 0;
 }
+
+/* もっと表示ボタン（図鑑の追加描画） */
+.mh-load-more {
+    grid-column: 1 / -1;
+    padding: 14px;
+    font-size: var(--mh-font-m, 14px);
+    font-weight: bold;
+    color: var(--mh-accent, #4dabff);
+    background: var(--mh-surface-2, #222);
+    border: 1px solid var(--mh-border-strong, #444);
+    border-radius: var(--mh-radius-m, 10px);
+    cursor: pointer;
+}
