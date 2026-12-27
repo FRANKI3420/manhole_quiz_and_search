@@ -42,6 +42,53 @@
         /* ナビゲーション */
 
         
+
+        /* 収集推移 月別/年別タブ */
+        .chart-mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 0 0 10px 0;
+        }
+        .chart-mode-tabs .mh-chip {
+            padding: 7px 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        /* 年別一覧 */
+        #yearListArea {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .year-list-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .year-list-head b { color: var(--accent); font-size: 16px; }
+        .year-list-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .year-list-row img {
+            width: 40px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #111;
+            flex-shrink: 0;
+        }
+        .year-list-main { flex: 1; min-width: 0; }
+        .year-list-city { font-weight: bold; font-size: 14px; }
+        .year-list-sub { font-size: 11px; color: #999; }
+        .year-list-date { font-size: 12px; color: #aaa; flex-shrink: 0; }
+
         /* グラフ・コンテナ */
         .chart-container {
             background: var(--card-bg);
@@ -374,9 +421,14 @@
             <div id="forecastNote" style="font-size: 11px; color: #888; margin-top: 2px;"></div>
         </div>
     </div>
+    <div class="chart-mode-tabs">
+        <button type="button" class="mh-chip chart-mode-btn" data-mode="month" onclick="setChartMode('month')">月別</button>
+        <button type="button" class="mh-chip chart-mode-btn" data-mode="year" onclick="setChartMode('year')">年別</button>
+    </div>
     <div class="chart-container">
         <canvas id="historyChart" width="1200" height="300"></canvas>
     </div>
+    <div id="yearListArea" style="display: none;"></div>
 
 
 
@@ -385,6 +437,9 @@
         const userStats = loadUserStats();
         let monthPositions = []; // スクロール検知用
 
+        let chartMode = localStorage.getItem('manhole_chart_mode') === 'year' ? 'year' : 'month';
+        let selectedYear = null; // 年別表示で選択中の年
+        let chartCards = []; // 現在のフィルターで対象の取得カード（年別一覧用）
         let currentFilterPref = null; // nullなら全国、文字列（"東京都"など）ならその県のみ
         let currentFilterEdition = null; // nullなら全弾、文字列（"第1弾"など）ならその弾のみ
         let masterData = []; // グローバルで保持するマスタデータ
@@ -458,6 +513,7 @@
             const yearDataMap = {};
             let grandTotal = 0;
             let validDates = [];
+            chartCards = [];
 
             // 重複カウントを防ぐため、masterData（全カードマスタ）をベースに回す
             masterData.forEach(card => {
@@ -484,6 +540,7 @@
                     yearDataMap[yearKey] = (yearDataMap[yearKey] || 0) + 1;
                     grandTotal++;
                     validDates.push(stat.date);
+                    chartCards.push({ card, date: stat.date });
                 }
             });
 
@@ -568,6 +625,13 @@
                 if (targetYearElem) targetYearElem.textContent = currentYear;
             }
             document.getElementById('yearTotalCount').textContent = yearDataMap[currentYear] || 0;
+
+            updateChartModeButtons();
+            if (chartMode === 'year') {
+                drawYearChart(canvas, ctx, yearDataMap, validDates);
+                return;
+            }
+            hideYearList();
 
             const barSpacing = 60;
             canvas.width = months.length * barSpacing + 120;
@@ -733,6 +797,159 @@
                     }, 150);
                 }
             }
+        }
+
+
+        function updateChartModeButtons() {
+            document.querySelectorAll('.chart-mode-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.mode === chartMode);
+            });
+        }
+
+        function setChartMode(mode) {
+            chartMode = mode;
+            localStorage.setItem('manhole_chart_mode', mode);
+            selectedYear = null;
+            hideYearList();
+            const container = document.querySelector('.chart-container');
+            if (container) delete container.dataset.scrolled;
+            initChart();
+        }
+
+        function hideYearList() {
+            const area = document.getElementById('yearListArea');
+            if (area) { area.style.display = 'none'; area.innerHTML = ''; }
+        }
+
+        // 年別グラフ描画。年バーをタップするとその年の一覧を表示
+        function drawYearChart(canvas, ctx, yearDataMap, validDates) {
+            const sortedDates = [...validDates].sort();
+            const firstYear = parseInt(sortedDates[0].substring(0, 4), 10);
+            const nowYear = new Date().getFullYear();
+            const years = [];
+            for (let y = firstYear; y <= nowYear; y++) years.push(String(y));
+            const counts = years.map(y => yearDataMap[y] || 0);
+            const maxCount = Math.max(...counts, 1);
+
+            const barSpacing = 110;
+            canvas.width = Math.max(years.length * barSpacing + 120, 480);
+            const padding = 70;
+            const chartW = canvas.width - padding * 2;
+            const chartH = canvas.height - padding * 2;
+            const stepX = chartW / years.length;
+            const barW = Math.min(stepX * 0.62, 72);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // グリッド
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+            ctx.lineWidth = 1;
+            const gridStep = maxCount > 100 ? 50 : (maxCount > 10 ? 10 : 2);
+            for (let i = 0; i <= maxCount; i += gridStep) {
+                const hh = (i / maxCount) * chartH;
+                const y = canvas.height - padding - hh;
+                ctx.beginPath();
+                ctx.moveTo(padding - 20, y);
+                ctx.lineTo(canvas.width - padding + 20, y);
+                ctx.stroke();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+                ctx.font = "10px sans-serif";
+                ctx.textAlign = "right";
+                ctx.fillText(i, padding - 25, y + 4);
+            }
+            ctx.restore();
+
+            const positions = [];
+            years.forEach((year, i) => {
+                const x = padding + i * stepX + (stepX - barW) / 2;
+                positions.push({ x: x + barW / 2, year });
+                const val = counts[i];
+                const hh = (val / maxCount) * chartH;
+                const y = canvas.height - padding - hh;
+                const isSelected = selectedYear === year;
+
+                if (val > 0) {
+                    ctx.save();
+                    const grad = ctx.createLinearGradient(0, y + hh, 0, y);
+                    if (isSelected) {
+                        grad.addColorStop(0, '#b8860b');
+                        grad.addColorStop(1, '#ffc107');
+                        ctx.shadowColor = 'rgba(255, 193, 7, 0.8)';
+                        ctx.shadowBlur = 15;
+                    } else {
+                        grad.addColorStop(0, '#333');
+                        grad.addColorStop(1, '#4dabff');
+                    }
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, barW, hh, [8, 8, 0, 0]);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.shadowColor = 'transparent';
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = 'bold 15px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(val, x + barW / 2, y - 12);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+                    ctx.beginPath();
+                    ctx.roundRect(x, canvas.height - padding - 2, barW, 2, [1, 1, 0, 0]);
+                    ctx.fill();
+                }
+
+                ctx.save();
+                ctx.fillStyle = isSelected ? "#ffc107" : "#aaa";
+                ctx.font = isSelected ? 'bold 14px sans-serif' : '13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(year + '年', x + barW / 2, canvas.height - 40);
+                ctx.restore();
+            });
+
+            canvas.onclick = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const clickX = (e.clientX - rect.left) * scaleX;
+                const target = positions.find(p => Math.abs(p.x - clickX) < stepX / 2);
+                if (target) {
+                    selectedYear = (selectedYear === target.year) ? null : target.year;
+                    document.getElementById('targetYearDisplay').textContent = target.year;
+                    document.getElementById('yearTotalCount').textContent = yearDataMap[target.year] || 0;
+                    initChart();
+                    if (selectedYear) showYearList(selectedYear);
+                    else hideYearList();
+                }
+            };
+
+            const container = document.querySelector('.chart-container');
+            if (container) { container.onscroll = null; container.scrollLeft = 0; }
+        }
+
+        // 選択した年の取得一覧（日付順、100件ずつ追加）
+        function showYearList(year, limit = 100) {
+            const area = document.getElementById('yearListArea');
+            if (!area) return;
+            const items = chartCards
+                .filter(it => it.date.startsWith(year))
+                .sort((a, b) => a.date.localeCompare(b.date));
+            const shown = items.slice(0, limit);
+            let html = `<div class="year-list-head"><b>${year}年の取得一覧（${items.length}枚）</b>` +
+                `<button type="button" class="mh-toggle-btn" onclick="selectedYear=null; hideYearList(); initChart();">閉じる</button></div>`;
+            html += shown.map(it => `
+                <div class="year-list-row">
+                    <img src="${it.card.url}" loading="lazy" alt="">
+                    <div class="year-list-main">
+                        <div class="year-list-city">${it.card.city}</div>
+                        <div class="year-list-sub">${it.card.pref}・${it.card.edition}</div>
+                    </div>
+                    <div class="year-list-date">${it.date.replace(/-/g, '.')}</div>
+                </div>`).join('');
+            if (items.length > limit) {
+                html += `<button type="button" class="mh-load-more" style="width:100%; margin-top:12px;" onclick="showYearList('${year}', ${limit + 100})">もっと表示（残り${items.length - limit}枚）</button>`;
+            }
+            area.innerHTML = html;
+            area.style.display = 'block';
         }
 
         function resetAllFilters() {
