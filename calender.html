@@ -49,6 +49,17 @@
         }
 
         /* カレンダー本体のスタイル */
+        .cal-mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 0 0 12px 0;
+        }
+        .cal-mode-tabs .mh-chip {
+            padding: 7px 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
         .calendar-container {
             background: var(--card-bg);
             border-radius: 12px;
@@ -367,6 +378,11 @@
     </div>
 
 
+    <div class="cal-mode-tabs">
+        <button type="button" class="mh-chip cal-mode-btn" data-mode="month" onclick="setCalMode('month')">月別</button>
+        <button type="button" class="mh-chip cal-mode-btn" data-mode="year" onclick="setCalMode('year')">年別</button>
+    </div>
+
     <div class="calendar-container">
         <div class="cal-header">
             <button onclick="changeMonth(-1)"
@@ -376,7 +392,7 @@
                 <select id="yearSelect" class="mh-select-sm" onchange="jumpToDate()"></select>
                 <span>年</span>
                 <select id="monthSelect" class="mh-select-sm" onchange="jumpToDate()"></select>
-                <span>月</span>
+                <span id="monthLabel">月</span>
             </div>
 
             <button onclick="changeMonth(1)"
@@ -389,7 +405,7 @@
 
     <div id="resultArea">
         <div id="prefStatsArea" style="margin: 10px 0 20px; display: none;">
-            <div style="font-size: 12px; color: #888; margin-bottom: 8px;">この月の都道府県別内訳:</div>
+            <div id="prefStatsLabel" style="font-size: 12px; color: #888; margin-bottom: 8px;">この月の都道府県別内訳:</div>
             <div id="prefBadgeList" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
         </div>
         <div id="selectedDateTitle" class="result-title">日付を選択してください</div>
@@ -413,6 +429,9 @@
     <script>
         let masterData = [];
         let userStats = loadUserStats();
+        let calMode = localStorage.getItem('manhole_cal_mode') === 'year' ? 'year' : 'month';
+        let yearListItems = [];
+        let yearListShown = 0;
         let currentYear, currentMonth;
         let currentDisplayDate = new Date();
 
@@ -456,7 +475,28 @@
         }
         window.onload = init;
 
+        function setCalMode(mode) {
+            calMode = mode;
+            localStorage.setItem('manhole_cal_mode', mode);
+            renderCalendar();
+        }
+
+        function updateCalModeUI() {
+            document.querySelectorAll('.cal-mode-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.mode === calMode);
+            });
+            const isYear = calMode === 'year';
+            const ms = document.getElementById('monthSelect');
+            const ml = document.getElementById('monthLabel');
+            const grid = document.getElementById('calendarGrid');
+            if (ms) ms.style.display = isYear ? 'none' : '';
+            if (ml) ml.style.display = isYear ? 'none' : '';
+            if (grid) grid.style.display = isYear ? 'none' : '';
+        }
+
         function renderCalendar() {
+            updateCalModeUI();
+            if (calMode === 'year') { renderYearView(); return; }
             const grid = document.getElementById('calendarGrid');
             const totalDisplay = document.getElementById('monthlyTotal');
             const yearSelect = document.getElementById('yearSelect');
@@ -542,6 +582,12 @@
 
         // ★修正3: 月を変更する関数（年跨ぎを自動計算）
         function changeMonth(diff) {
+            if (calMode === 'year') {
+                currentYear += diff;
+                currentDisplayDate = new Date(currentYear, currentMonth, 1);
+                renderCalendar();
+                return;
+            }
             // 現在の年・月から diff 分移動した新しい日付を作成
             currentDisplayDate = new Date(currentYear, currentMonth + diff, 1);
             currentYear = currentDisplayDate.getFullYear();
@@ -561,9 +607,11 @@
             renderCalendar();
         }
 
-        function renderPrefStats(stats) {
+        function renderPrefStats(stats, label, onBadgeClick, activePref) {
             const area = document.getElementById('prefStatsArea');
             const list = document.getElementById('prefBadgeList');
+            const labelEl = document.getElementById('prefStatsLabel');
+            if (labelEl) labelEl.textContent = label || 'この月の都道府県別内訳:';
 
             if (Object.keys(stats).length === 0) {
                 area.style.display = 'none';
@@ -575,11 +623,33 @@
 
             const sortedPrefs = Object.entries(stats).sort((a, b) => b[1] - a[1]);
 
+            if (onBadgeClick) {
+                const total = Object.values(stats).reduce((a, b) => a + b, 0);
+                const allBadge = document.createElement('div');
+                allBadge.className = 'pref-badge';
+                allBadge.style.cssText = `
+                        background: ${!activePref ? '#2a82d2' : '#333'};
+                        border: 1px solid #555;
+                        padding: 5px 12px;
+                        border-radius: 15px;
+                        font-size: 12px;
+                        color: #eee;
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                        cursor: pointer;
+                        user-select: none;
+                    `;
+                allBadge.innerHTML = `すべて <b style="color:#ffc107">${total}</b>`;
+                allBadge.onclick = () => onBadgeClick(null);
+                list.appendChild(allBadge);
+            }
+
             sortedPrefs.forEach(([pref, count]) => {
                 const badge = document.createElement('div');
                 badge.className = 'pref-badge';
                 badge.style.cssText = `
-                        background: #333;
+                        background: ${activePref === pref ? '#2a82d2' : '#333'};
                         border: 1px solid #555;
                         padding: 5px 12px;
                         border-radius: 15px;
@@ -594,9 +664,11 @@
                     `;
                 badge.innerHTML = `${pref} <b style="color:var(--accent)">${count}</b>`;
 
-                badge.onmouseover = () => badge.style.background = '#444';
-                badge.onmouseout = () => badge.style.background = '#333';
-                badge.onclick = () => showCardsForPref(pref, stats);
+                if (!onBadgeClick) {
+                    badge.onmouseover = () => badge.style.background = '#444';
+                    badge.onmouseout = () => badge.style.background = '#333';
+                }
+                badge.onclick = () => onBadgeClick ? onBadgeClick(pref) : showCardsForPref(pref, stats);
 
                 list.appendChild(badge);
             });
@@ -686,6 +758,120 @@
                     list.appendChild(cardEl);
                 });
             });
+        }
+
+
+        // 年別表示：その年の取得数・都道府県別内訳・一覧
+        function renderYearView() {
+            const totalDisplay = document.getElementById('monthlyTotal');
+            const yearSelect = document.getElementById('yearSelect');
+            if (yearSelect) {
+                yearSelect.innerHTML = '';
+                const maxYear = Math.max(new Date().getFullYear() + 5, currentYear);
+                for (let y = 2019; y <= maxYear; y++) {
+                    const opt = document.createElement('option');
+                    opt.value = y;
+                    opt.textContent = y;
+                    if (y === currentYear) opt.selected = true;
+                    yearSelect.appendChild(opt);
+                }
+            }
+
+            const prefix = `${currentYear}-`;
+            const items = [];
+            const prefCounts = {};
+            Object.entries(userStats).forEach(([key, stat]) => {
+                if (!stat.collected || !stat.date || !stat.date.startsWith(prefix)) return;
+                const card = masterData.find(c => statKeyMatchesCard(key, stat, c));
+                if (!card) return;
+                items.push({ card, matchedKey: key, stat });
+                if (card.pref) prefCounts[card.pref] = (prefCounts[card.pref] || 0) + 1;
+            });
+            items.sort((a, b) => a.stat.date.localeCompare(b.stat.date));
+
+            if (totalDisplay) totalDisplay.innerHTML = `この年の取得数: <b>${items.length}</b> 枚`;
+            const onPrefBadge = (pref) => {
+                renderPrefStats(prefCounts, 'この年の都道府県別内訳:', onPrefBadge, pref);
+                const filtered = pref ? items.filter(it => it.card.pref === pref) : items;
+                showYearCardList(filtered, pref ? `${pref} の取得（${currentYear}年）` : `${currentYear}年の取得一覧（${items.length}枚）`);
+            };
+            renderPrefStats(prefCounts, 'この年の都道府県別内訳:', onPrefBadge, null);
+            showYearCardList(items, `${currentYear}年の取得一覧（${items.length}枚）`);
+        }
+
+        // 年別一覧（日付ごとに区切り、100件ずつ追加）
+        function showYearCardList(items, titleText) {
+            const title = document.getElementById('selectedDateTitle');
+            const list = document.getElementById('cardList');
+            title.textContent = titleText;
+            list.innerHTML = '';
+            yearListItems = items;
+            yearListShown = 0;
+            if (items.length === 0) {
+                list.innerHTML = '<div class="empty-msg">記録はありません</div>';
+                return;
+            }
+            appendYearCards();
+        }
+
+        function appendYearCards() {
+            const list = document.getElementById('cardList');
+            const oldBtn = document.getElementById('yearMoreBtn');
+            if (oldBtn) oldBtn.remove();
+
+            const chunk = yearListItems.slice(yearListShown, yearListShown + 100);
+            let lastDate = yearListShown > 0 ? yearListItems[yearListShown - 1].stat.date : null;
+
+            chunk.forEach(({ card, matchedKey, stat }) => {
+                if (stat.date !== lastDate) {
+                    lastDate = stat.date;
+                    const [, m, d] = stat.date.split('-');
+                    const count = yearListItems.filter(it => it.stat.date === stat.date).length;
+                    const sectionHeader = document.createElement('div');
+                    sectionHeader.style.cssText = `
+                        display: flex;
+                        align-items: baseline;
+                        gap: 8px;
+                        background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+                        border-left: 4px solid var(--accent, #3b82f6);
+                        border-radius: 4px;
+                        padding: 8px 12px;
+                        margin: 20px 0 10px 0;
+                    `;
+                    sectionHeader.innerHTML = `
+                        <span style="font-size: 18px; font-weight: bold; color: var(--accent, #3b82f6);">${parseInt(m, 10)}月${parseInt(d, 10)}日</span>
+                        <span style="font-size: 13px; color: #aaa; background: rgba(0,0,0,0.3); padding: 2px 8px; border-radius: 10px;">${count}枚取得</span>
+                    `;
+                    list.appendChild(sectionHeader);
+                }
+
+                const memoText = stat.memo || '';
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card-mini';
+                cardEl.style.cursor = 'pointer';
+                cardEl.onclick = () => openDetail(card.id, matchedKey);
+                cardEl.innerHTML = `
+                    <img src="${card.url}" loading="lazy" alt="${card.city}">
+                    <div class="card-mini-info" style="flex:1;">
+                        <div style="font-weight:bold; color:#ffffff; font-size:14px;">${card.city}</div>
+                        <div style="font-size:11px; color:#999;">${card.pref}・${card.edition}</div>
+                        ${memoText ? `<div style="font-size:12px; color:#dddddd; margin-top:4px; line-height:1.4; white-space: pre-wrap; word-break: break-all;">${memoText}</div>` : ''}
+                    </div>
+                `;
+                list.appendChild(cardEl);
+            });
+
+            yearListShown += chunk.length;
+            if (yearListShown < yearListItems.length) {
+                const btn = document.createElement('button');
+                btn.id = 'yearMoreBtn';
+                btn.type = 'button';
+                btn.className = 'mh-load-more';
+                btn.style.cssText = 'width:100%; margin-top:12px;';
+                btn.textContent = `もっと表示（残り${yearListItems.length - yearListShown}枚）`;
+                btn.onclick = appendYearCards;
+                list.appendChild(btn);
+            }
         }
 
         function showCardsForDate(dateStr, element) {

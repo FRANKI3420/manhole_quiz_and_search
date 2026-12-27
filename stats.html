@@ -927,16 +927,28 @@
             if (container) { container.onscroll = null; container.scrollLeft = 0; }
         }
 
-        // 選択した年の取得一覧（日付順、100件ずつ追加）
-        function showYearList(year, limit = 100) {
+        // 選択した年の取得一覧（日付順、100件ずつ追加）。都道府県別内訳バッジ付き
+        function showYearList(year, limit = 100, prefFilter = null) {
             const area = document.getElementById('yearListArea');
             if (!area) return;
-            const items = chartCards
+            const yearItems = chartCards
                 .filter(it => it.date.startsWith(year))
                 .sort((a, b) => a.date.localeCompare(b.date));
+            // 都道府県別内訳（枚数の多い順）
+            const prefCounts = {};
+            yearItems.forEach(it => { prefCounts[it.card.pref] = (prefCounts[it.card.pref] || 0) + 1; });
+            const sortedPrefs = Object.entries(prefCounts).sort((a, b) => b[1] - a[1]);
+            const items = prefFilter ? yearItems.filter(it => it.card.pref === prefFilter) : yearItems;
             const shown = items.slice(0, limit);
             let html = `<div class="year-list-head"><b>${year}年の取得一覧（${items.length}枚）</b>` +
                 `<button type="button" class="mh-toggle-btn" onclick="selectedYear=null; hideYearList(); initChart();">閉じる</button></div>`;
+            html += `<div style="font-size:12px; color:#888; margin-bottom:8px;">この年の都道府県別内訳:</div>`;
+            html += `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">`;
+            html += `<div class="pref-badge" onclick="showYearList('${year}', 100, null)" style="background:${prefFilter ? '#333' : '#2a82d2'}; border:1px solid #555; padding:5px 12px; border-radius:15px; font-size:12px; color:#eee; cursor:pointer;">すべて <b style="color:#ffc107">${yearItems.length}</b></div>`;
+            html += sortedPrefs.map(([pref, count]) =>
+                `<div class="pref-badge" onclick="showYearList('${year}', 100, '${pref}')" style="background:${prefFilter === pref ? '#2a82d2' : '#333'}; border:1px solid #555; padding:5px 12px; border-radius:15px; font-size:12px; color:#eee; cursor:pointer;">${pref} <b style="color:var(--accent)">${count}</b></div>`
+            ).join('');
+            html += `</div>`;
             html += shown.map(it => `
                 <div class="year-list-row">
                     <img src="${it.card.url}" loading="lazy" alt="">
@@ -947,7 +959,7 @@
                     <div class="year-list-date">${it.date.replace(/-/g, '.')}</div>
                 </div>`).join('');
             if (items.length > limit) {
-                html += `<button type="button" class="mh-load-more" style="width:100%; margin-top:12px;" onclick="showYearList('${year}', ${limit + 100})">もっと表示（残り${items.length - limit}枚）</button>`;
+                html += `<button type="button" class="mh-load-more" style="width:100%; margin-top:12px;" onclick="showYearList('${year}', ${limit + 100}, ${prefFilter ? `'${prefFilter}'` : 'null'})">もっと表示（残り${items.length - limit}枚）</button>`;
             }
             area.innerHTML = html;
             area.style.display = 'block';
